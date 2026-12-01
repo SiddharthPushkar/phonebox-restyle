@@ -311,8 +311,7 @@ W.stat = {
   needs: ['state'],
   create(box, { o }) {
     const m = METRICS[o.metric] || METRICS.cpu;
-    const c = color(m.color);
-    box.style.setProperty('--c', c);
+    box.style.setProperty('--c', color(m.color));
     const canvas = h('canvas');
     const lbl = h('div', 't-label', tp(m.label));
     const val = h('b', null, '—'), unit = h('small'), sub = h('div', 't-sub', ' ');
@@ -322,6 +321,8 @@ W.stat = {
       update() {
         const s = D.state;
         if (!s) return;
+        const c = (!o.metric || o.metric === 'cpu') ? (cssVar('--accent') || color(m.color)) : color(m.color);
+        box.style.setProperty('--c', c);
         const [v, u] = metricText(m, s);
         val.textContent = v;
         unit.textContent = u;
@@ -348,6 +349,8 @@ W.gauge = {
       update() {
         const s = D.state;
         if (!s) return;
+        const qCol = (!o.metric || o.metric === 'cpu') ? (cssVar('--accent') || color(m.color)) : color(m.color);
+        box.style.setProperty('--q', qCol);
         const raw = m.pct ? m.pct(s) : m.val(s);
         const p = raw == null ? 0 : (raw / (m.pct ? 100 : m.max(s))) * 100;
         const warn = m.hot ? (raw > m.hot[1] ? '#ef4444' : raw > m.hot[0] ? '#f59e0b' : '') : (p >= 95 ? '#ef4444' : p >= 85 ? '#f59e0b' : '');

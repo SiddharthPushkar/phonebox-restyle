@@ -1,0 +1,495 @@
+/* Unified Architectural Alabaster & Dynamic Accent UI Restyle:
+   Matches the mobile desk panel UI to the main studio workbench with crisp white cards,
+   warm alabaster canvas (or carbon dark canvas), dark ink typography, and live dynamic --accent actions. */
+
+:root {
+  --accent: #2563eb;
+  --ambient: 37, 99, 235;
+  --cpu: var(--accent, #2563eb);
+  --gpu: #0284c7;
+  --ram: #4f46e5;
+  --net: #0d9488;
+  --up: var(--accent, #2563eb);
+  --ok: #16a34a;
+  --err: #dc2626;
+  --r-card: clamp(10px, 5cqmin, 14px);
+}
+
+:root,
+body,
+body[data-theme="default"],
+body[data-theme="warm"] {
+  --bg: #f4f2ec;
+  --card: #ffffff;
+  --card-hi: #ebe7de;
+  --line: #d8d3c8;
+  --text: #161513;
+  --muted: #66635b;
+  --dim: #8c877d;
+  color-scheme: light;
+}
+
+/* Dark Carbon surface when Carbon / Midnight / Graphite / AMOLED is selected */
+body[data-theme="midnight"],
+body[data-theme="graphite"],
+body[data-theme="amoled"] {
+  --bg: #11100e;
+  --card: #191815;
+  --card-hi: #22201c;
+  --line: #2d2a25;
+  --text: #f4f2ec;
+  --muted: #9c978d;
+  --dim: #6e6a61;
+  color-scheme: dark;
+}
+
+html, body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+body::before {
+  display: block !important;
+  opacity: 0.45 !important;
+  background:
+    radial-gradient(65% 75% at 80% 15%, rgba(var(--ambient), 0.22), transparent 70%),
+    radial-gradient(50% 60% at 15% 90%, rgba(var(--ambient), 0.14), transparent 70%) !important;
+}
+
+/* ---------- widget surfaces ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 22%, var(--line));
+  border-radius: var(--r-card);
+  box-shadow: 0 1px 2px rgba(20, 18, 14, 0.04), inset 0 2px 0 color-mix(in srgb, var(--accent, #2563eb) 18%, transparent);
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.card:is(.w-shortcuts, .w-quotas, .w-processes) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* ---------- widget titles ---------- */
+.w-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted);
+  align-items: center;
+}
+.w-title::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--accent, #2563eb);
+}
+.w-sub {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--dim);
+}
+.mini-btn {
+  background: var(--card-hi);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+/* ---------- stats: precision instrumentation numerals ---------- */
+.w-stat {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 8px;
+  box-sizing: border-box;
+}
+.w-stat .t-label {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--accent, var(--c)) !important;
+}
+.w-stat .t-sub { grid-column: 2; grid-row: 1; text-align: end; font-family: "JetBrains Mono", monospace; }
+.w-stat .t-val { grid-column: 1 / -1; grid-row: 2; align-self: end; justify-self: start; margin-top: 0; }
+.w-stat canvas { opacity: 0.34; height: 48%; }
+.w-stat .t-val, .w-stat .t-sub { text-shadow: none; }
+.t-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(10px, 11.5cqh, 11.5px);
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.t-val b {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(19px, 39cqh, 54px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.t-val small {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(10px, 12cqh, 14px);
+  font-weight: 500;
+  margin-left: 3px;
+  color: var(--muted);
+}
+.t-sub { font-size: clamp(10px, 11.5cqh, 12px); color: var(--muted); }
+
+/* ---------- clock & weather ---------- */
+.clock {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--text);
+}
+.date {
+  font-weight: 600;
+  color: var(--accent, #2563eb) !important;
+}
+.status {
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.status i {
+  background: var(--accent, #2563eb) !important;
+  box-shadow: 0 0 6px var(--accent, #2563eb) !important;
+}
+.wx-temp {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  color: var(--text);
+}
+.fc-r { color: var(--accent, #2563eb); font-weight: 600; }
+
+/* ---------- media ---------- */
+.m-app {
+  color: var(--accent, #2563eb) !important;
+  font-weight: 700;
+}
+.m-title {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.art-wrap {
+  box-shadow: 0 4px 12px rgba(20, 18, 14, 0.12);
+  border: 1.5px solid color-mix(in srgb, var(--accent, #2563eb) 35%, var(--line));
+}
+.ic {
+  color: var(--text);
+}
+.ic:hover {
+  background: var(--card-hi);
+}
+.ic.play {
+  background: var(--accent, #2563eb) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(var(--ambient), 0.35);
+}
+.bar::before {
+  background: var(--card-hi) !important;
+}
+.fill {
+  background: var(--accent, #2563eb) !important;
+}
+.fill::after {
+  background: var(--accent, #2563eb) !important;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--accent, #2563eb) var(--p, 50%), var(--card-hi) var(--p, 50%)) !important;
+}
+input[type=range]::-webkit-slider-thumb {
+  background: var(--accent, #2563eb) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* ---------- gauges, charts, meters, quotas ---------- */
+.g-dial .bg, .q-dial .bg {
+  stroke: var(--card-hi) !important;
+}
+.q-dial .pace {
+  stroke: var(--text) !important;
+}
+.q-left, .q-pace.calm, .w-countdown.past .cd-v, .chg.up, .gh-pr .ci.SUCCESS {
+  color: #15803d !important;
+}
+.q-pace.fast, .gh-pr .ci.PENDING {
+  color: #b45309 !important;
+}
+.q-pace.over, .q-alert, .chg.down, .gh-pr .ci.FAILURE {
+  color: #dc2626 !important;
+}
+.chip {
+  background: var(--card-hi) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line);
+}
+.m-row span:last-child {
+  color: var(--text) !important;
+  font-weight: 600;
+}
+.track, .p-bar, .vb {
+  background: var(--card-hi) !important;
+}
+.vb i {
+  background: var(--accent, #2563eb) !important;
+}
+.q-card {
+  background: var(--card) !important;
+  border: 1px solid var(--line) !important;
+}
+.sess {
+  background: var(--card-hi) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+}
+.sess .tl.codex, .sess .tl.grok {
+  color: var(--text) !important;
+}
+.seg {
+  background: var(--card-hi) !important;
+  border: 1px solid var(--line);
+}
+.seg button.on {
+  background: var(--accent, #2563eb) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- tactile hardware shortcut keycaps ---------- */
+.deck-grid { gap: 8px; }
+.key {
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 20%, var(--line));
+  border-bottom-width: 2px;
+  box-shadow: 0 1px 2px rgba(20, 18, 14, 0.04);
+  transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.key:hover {
+  border-color: var(--accent, #2563eb);
+}
+.key:active {
+  transform: translateY(1px) scale(0.98);
+  filter: none;
+  background: var(--card-hi);
+}
+
+.deck-grid { --kh: calc((100cqh - (var(--rows, 1) - 1) * 8px) / var(--rows, 1)); }
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 12px;
+}
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(20px, calc(var(--kh, 100cqh) * 0.62), 38px);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 8px;
+  font-size: clamp(11px, calc(var(--kh, 100cqh) * 0.32), 19px);
+  background: color-mix(in srgb, var(--accent, var(--k)) 16%, var(--card-hi));
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--accent, var(--k)) 34%, var(--line));
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon .ico.m { margin: 0; }
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon.k-icon-img img {
+  width: 58%;
+  height: 58%;
+  border-radius: 4px;
+}
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-label,
+.key .k-label {
+  min-width: 0;
+  max-width: 100%;
+  font-size: clamp(11px, calc(var(--kh, 100cqh) * 0.29), 13.5px);
+  font-weight: 600;
+  color: var(--text) !important;
+  text-align: start;
+}
+.deck-roomy .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+.deck-roomy .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon {
+  width: clamp(28px, calc(var(--kh) * 0.34), 46px);
+  font-size: clamp(14px, calc(var(--kh) * 0.16), 21px);
+}
+.deck-roomy .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-label {
+  font-size: clamp(11.5px, calc(var(--kh) * 0.13), 15px);
+}
+.deck-narrow .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) {
+  justify-content: center;
+  padding: 0;
+}
+.deck-narrow .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-label {
+  display: none;
+}
+
+.key.toggle::before {
+  top: 10px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.key.toggle.on {
+  filter: none;
+  background: color-mix(in srgb, var(--accent, #2563eb) 12%, var(--card));
+  border-color: var(--accent, #2563eb);
+}
+.key.toggle.on:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon {
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+}
+.key.toggle.on::before {
+  background: var(--accent, #2563eb);
+  box-shadow: 0 0 0 3px rgba(var(--ambient), 0.22);
+}
+.key.ok::after { box-shadow: inset 0 0 0 2px var(--ok); }
+
+/* ---------- control deck & notes ---------- */
+.deck-channel, .deck-trackpad, .sq-now, .ha-tile, .ap-tile {
+  background: var(--card-hi) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+}
+.deck-button, .deck-hold {
+  background: var(--card) !important;
+  border: 1px solid var(--line) !important;
+  border-bottom-width: 2px !important;
+  color: var(--text) !important;
+}
+.deck-button:active, .deck-hold.held, .deck-button.selected, .deck-button[aria-pressed=true] {
+  background: var(--accent, #2563eb) !important;
+  border-color: var(--accent, #2563eb) !important;
+  color: #ffffff !important;
+}
+.deck-meter {
+  background: var(--line) !important;
+}
+/* Monitor power: one Mic-style tile per monitor */
+.deck-monitors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-auto-rows: minmax(64px, 1fr);
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+}
+.deck-monitors .key {
+  width: 100%;
+  height: 100%;
+}
+.radio-card, .radio-carousel .radio-card {
+  background: var(--card) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+  box-shadow: 0 1px 2px rgba(20, 18, 14, 0.05) !important;
+}
+.radio-name {
+  color: var(--text) !important;
+}
+.w-note {
+  background: color-mix(in srgb, var(--n) 14%, var(--card)) !important;
+  border: 1px solid color-mix(in srgb, var(--n) 35%, var(--line)) !important;
+}
+.note-t {
+  color: var(--text) !important;
+}
+.cal-d.today, .pb.main {
+  background: var(--accent, #2563eb) !important;
+  color: #ffffff !important;
+}
+.pb {
+  background: var(--card-hi) !important;
+  color: var(--text) !important;
+}
+
+/* ---------- dots, page bar, overview, modals, toast ---------- */
+#dots i {
+  background: var(--line) !important;
+}
+#dots i.on {
+  background: var(--accent, #2563eb) !important;
+}
+.page-all, .page-pause {
+  color: var(--muted) !important;
+}
+.page-all:hover, .page-pause:hover {
+  color: var(--text) !important;
+}
+#dots.pagebar {
+  background: color-mix(in srgb, var(--card) 92%, transparent) !important;
+  border-color: var(--line) !important;
+}
+#ptitle, .toast, #navCard, #navChip {
+  background: var(--card) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 10px 30px rgba(20, 18, 14, 0.14) !important;
+}
+.toast.ok { border-color: #16a34a !important; color: #15803d !important; }
+.toast.warn { border-color: #d97706 !important; color: #b45309 !important; }
+.toast.err { border-color: #dc2626 !important; color: #b91c1c !important; }
+
+#overview, .p-sheet, .session-panel {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+.session-panel-head {
+  background: var(--bg) !important;
+}
+.ov-tile {
+  background: var(--card) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+}
+.ov-tile.on {
+  border-color: var(--accent, #2563eb) !important;
+  box-shadow: 0 0 0 2px rgba(var(--ambient), 0.25) !important;
+}
+.ov-map span {
+  background: var(--card-hi) !important;
+  color: var(--text) !important;
+}
+
+#approval {
+  background: rgba(20, 18, 14, 0.55) !important;
+  backdrop-filter: blur(4px);
+}
+.ap-card {
+  background: var(--card) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--accent, #2563eb) !important;
+  box-shadow: 0 0 0 4px rgba(var(--ambient), 0.14), 0 20px 50px rgba(20, 18, 14, 0.25) !important;
+}
+.ap-detail, .ap-custom input {
+  background: var(--card-hi) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+}
+.ap-btn.allow {
+  background: var(--accent, #2563eb) !important;
+  color: #ffffff !important;
+}
+.ap-btn.deny {
+  background: rgba(220, 38, 38, 0.1) !important;
+  color: #dc2626 !important;
+  border: 1px solid rgba(220, 38, 38, 0.35) !important;
+}

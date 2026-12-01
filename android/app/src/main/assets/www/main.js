@@ -2887,12 +2887,18 @@ export function applyDisplay() {
   document.body.dataset.theme = ['amoled', 'midnight', 'warm', 'graphite'].includes(d.theme) ? d.theme : 'default';
   const accent = hexToRgb(d.accent);
   const before = DEFAULT_AMBIENT;
-  DEFAULT_AMBIENT = accent || '45, 212, 191';
-  document.documentElement.style.setProperty('--accent', `rgb(${DEFAULT_AMBIENT})`);
-  artTint = d.artTint !== false;
+  DEFAULT_AMBIENT = accent || '37, 99, 235';
+  const accentCss = `rgb(${DEFAULT_AMBIENT})`;
+  document.documentElement.style.setProperty('--accent', accentCss);
+  document.documentElement.style.setProperty('--cpu', accentCss);
+  document.body.style.setProperty('--accent', accentCss);
+  document.body.style.setProperty('--cpu', accentCss);
+  artTint = d.artTint === true;
   if (before !== DEFAULT_AMBIENT || !artTint) setAmbient(artTint ? currentArtColor : null);
+  document.body.style.setProperty('--ambient', (artTint && currentArtColor) || DEFAULT_AMBIENT);
   applyWallpaper(d.wallpaper);
   if (langChanged) { buildLayout(); renderApproval(); }
+  setActive(true);
   renderRulesBtn();
   if (PREVIEW || !bridge) return;
   try { bridge.setLanguage?.(I18n?.getPref() || 'auto'); } catch (_) {}
@@ -3228,6 +3234,21 @@ window.addEventListener('resize', () => {
 });
 setInterval(reportBattery, 30_000);
 setTimeout(reportBattery, 5000);
+
+window.goPage = goPage;
+window.applyStudioTheme = (theme, accent) => {
+  cfg.display = { ...(cfg.display || {}), theme: theme || 'default', accent: accent || '#2563eb', artTint: false };
+  try { store.set('cfg', cfg); } catch (_) {}
+  applyDisplay();
+};
+try {
+  const studioBc = new BroadcastChannel('phonebox-demo');
+  studioBc.addEventListener('message', (e) => {
+    if (e.data?.type === 'theme') {
+      window.applyStudioTheme(e.data.theme, e.data.accent);
+    }
+  });
+} catch (_) {}
 
 // index.html's boot watchdog waits for this: reaching the end of the module means the panel got through its first
 // render, so a throw anywhere above shows up as a message there instead of a black screen.

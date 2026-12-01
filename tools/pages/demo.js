@@ -19,10 +19,10 @@
     lo + (hi - lo) * (0.5 + 0.5 * Math.sin((2 * Math.PI * (now() - START)) / 1000 / period + phase)) + rnd(-noise, noise);
 
   const SHORTCUTS = [
-    ['terminal', 'Terminal', '⌨️', '#4b5563'], ['code', 'VS Code', '📝', '#2f80ed'], ['browser', 'Browser', '🌐', '#0ea5e9'],
-    ['files', 'Files', '📁', '#e5b84b'], ['music', 'Spotify', '🎧', '#1db954'], ['chat', 'Discord', '💬', '#6366f1'],
-    ['snip', 'Snip', '✂️', '#14b8a6'], ['taskmgr', 'Task Manager', '📊', '#22c55e'], ['mute', 'Mute', '🔇', '#f59e0b'],
-    ['screenoff', 'Screen Off', '🌙', '#8b5cf6'], ['lock', 'Lock', '🔒', '#ef4444'], ['settings', 'Settings', '⚙️', '#94a3b8'],
+    ['terminal', 'Terminal', '⌨️', '#475569'], ['code', 'VS Code', '📝', '#2563eb'], ['browser', 'Browser', '🌐', '#0284c7'],
+    ['files', 'Files', '📁', '#d97706'], ['music', 'Spotify', '🎧', '#16a34a'], ['chat', 'Discord', '💬', '#4f46e5'],
+    ['snip', 'Snip', '✂️', '#0d9488'], ['taskmgr', 'Task Manager', '📊', '#2563eb'], ['mute', 'Mute', '🔇', '#ea580c'],
+    ['screenoff', 'Screen Off', '🌙', '#64748b'], ['lock', 'Lock', '🔒', '#dc2626'], ['settings', 'Settings', '⚙️', '#475569'],
   ].map(([id, label, icon, color]) => ({ id, label, icon, color, cmd: id === 'mute' ? 'builtin:mute' : 'demo', args: null, toggle: false }));
   const PAGES = ['home', 'dashboard', 'ai', 'work', 'system', 'procs', 'deck', 'music', 'status', 'ambient', 'world', 'daily', 'markets', 'feeds', 'focus', 'calm', 'clock', 'automation', 'planner', 'nightstand', 'weekend', 'focuswork',
     'codexbar', 'devops', 'audio-deck', 'stream-deck', 'meeting-deck', 'development-deck', 'music-deck', 'system-deck'];
@@ -40,11 +40,11 @@
   };
 
   async function loadConfig() {
-    let c = store.get('pb-demo-config', null);
+    let c = store.get('pb-demo-config-v3', null);
     if (c) return c;
     const { templates } = await loadCatalog();
     // A tab can save a layout while the first catalog request is still pending.
-    c = store.get('pb-demo-config', null);
+    c = store.get('pb-demo-config-v3', null);
     if (c) return c;
     const byId = Object.fromEntries(templates.map((t) => [t.id, t]));
     const rule = (r) => ({ enabled: true, match: null, value: null, page: null, text: null, level: null, key: null, pushValue: null, whileActive: true, shortcut: null,
@@ -66,12 +66,12 @@
       deviceSerial: null, adbPath: null,
       weather: { city: 'Tallinn', lat: 59.437, lon: 24.745, unit: 'celsius', model: '' },
       night: { enabled: false, start: '00:30', end: '07:30', brightness: 0.02 },
-      display: { appearance: null, showSeconds: true, hour12: false, idleReturnSec: 0, vibrate: true, volumeKeys: true, orientation: 'landscape', theme: 'default', accent: '#2dd4bf',
+      display: { appearance: null, showSeconds: true, hour12: false, idleReturnSec: 0, vibrate: true, volumeKeys: true, orientation: 'landscape', theme: 'default', accent: '#2563eb',
         pixelShift: false, idleDimMin: 0,
-        artTint: true, autoBrightness: false, nightWhenDark: false, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, pin: false, homeScreen: false, keepAwake: true, openOnConnect: true, followComputerLock: false,
+        artTint: false, autoBrightness: false, nightWhenDark: false, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, pin: false, homeScreen: false, keepAwake: true, openOnConnect: true, followComputerLock: false,
         homePage: null, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30 },
       lan: { enabled: true, port: 8766, token: 'demo', webhookToken: 'demo-webhook-key' },
-      updates: { auto: true, repo: 'ersinkoc/phonebox' },
+      updates: { auto: false, repo: 'local' },
       claude: { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false },
       antigravity: { sessions: false, shareSessionTitles: false },
       opencode: { phoneApprovals: false, sessions: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false },
@@ -97,7 +97,7 @@
       obs: { enabled: true, url: 'ws://127.0.0.1:4455', password: null },
     };
     c = JSON.parse(JSON.stringify(c, (_, v) => v === null ? undefined : v)); // the agent leaves unset (null) settings out
-    store.set('pb-demo-config', c);
+    store.set('pb-demo-config-v3', c);
     return c;
   }
   async function config() {
@@ -411,7 +411,10 @@
       { id: 'spotify', name: 'Spotify', title: 'Midnight Circuit', playing: true, position: 61000, duration: 214000, canSeek: true, canShuffle: true, canRepeat: true, shuffle: false, repeat: 'None' },
       { id: 'browser', name: 'Browser', title: 'Engineering session', playing: false, position: 10000, duration: 600000, canSeek: true, canShuffle: false, canRepeat: false, shuffle: false, repeat: 'None' },
     ],
-    monitors: [{ id: 'display', name: 'Desk display', brightness: 60, width: 2560, height: 1440, hz: 144 }],
+    monitors: [
+      { id: 'display-1', name: 'Desk display (primary)', brightness: 60, width: 2560, height: 1440, hz: 144, active: true },
+      { id: 'display-2', name: 'Side display', brightness: 50, width: 1920, height: 1080, hz: 120, active: true },
+    ],
     powerPlans: [{ id: 'balanced', name: 'Balanced', kind: 'power-plan', state: 'Active', available: true }, { id: 'performance', name: 'High performance', kind: 'power-plan', state: 'Available', available: true },
       { id: 'saver', name: 'Power saver', kind: 'power-plan', state: 'Available', available: true }], midi: [],
   };
@@ -514,7 +517,17 @@
       const lease = deckLeases.get(q.get('lease')); if (!lease) return { ok: false, error: 'Expired lease' };
       if (op === 'end') { lease.mic.muted = lease.muted; deckLeases.delete(q.get('lease')); }
     } else if (kind === 'duck') deck.ducking = op !== 'off';
-    else if (kind === 'brightness') deck.monitors[0].brightness = Math.max(0, Math.min(100, value));
+    else if (kind === 'brightness') {
+      const mon = deck.monitors.find(m => m.id === id) || deck.monitors[0];
+      if (mon) mon.brightness = Math.max(0, Math.min(100, value));
+    } else if (kind === 'display-power') {
+      const mon = deck.monitors.find(m => m.id === id);
+      if (!mon || (op !== 'on' && op !== 'off')) return { ok: false, error: 'Monitor unavailable' };
+      if (op === 'off' && deck.monitors.filter(m => m.active !== false).length <= 1) {
+        return { ok: false, error: 'Cannot switch off the last active monitor' };
+      }
+      mon.active = op === 'on';
+    }
     else if (kind === 'panic') { closeMics(); deck.audio.devices.forEach(d => d.muted = true); audio.muted = true; }
     else if (kind === 'mics-on') {
       // ControlDeck.MicsOn: only the microphones panic or "Mics off" closed
@@ -961,7 +974,7 @@
         if (!c || typeof c !== 'object') return json({ error: 'the settings are not valid JSON' }, 400);
         (c.pages || []).forEach((p, i) => { p.id ||= `page-${i + 1}`; p.title ||= 'Page'; const seen = {}; (p.widgets || []).forEach((w) => { if (!w.id) { const n = (seen[w.type] = (seen[w.type] || 0) + 1); w.id = `${w.type}-${Date.now() % 100000}-${n}`; } }); });
         (c.shortcuts || []).forEach((s, i) => { s.id ||= `shortcut-${i + 1}`; });
-        store.set('pb-demo-config', c);
+        store.set('pb-demo-config-v3', c);
         store.set('pb-demo-version', cfgVersion() + 1);
         return json({ version: cfgVersion() });
       }
@@ -974,13 +987,13 @@
         [0, 22].flatMap((x) => [0, 22].filter((y) => !(x === 22 && y === 22)).map((y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#000"/>`)).join('')
       }<text x="14.5" y="16" font-size="3" text-anchor="middle" font-family="sans-serif">${label}</text></svg>`;
       return json({ enabled: true, pc: 'DEMO-PC', hosts: ['192.168.1.20', '100.101.102.103'], port: 8766, expiresAt: now() + 300e3, claims: 0, attempt: 1, check: 'DE40 0001',
-        link: 'https://ersinkoc.github.io/phonebox/pair/#v=1&pc=DEMO-PC&fp=demo&port=8766&h=192.168.1.20&c=demo',
-        qr: box('demo pairing'), app: 'https://github.com/ersinkoc/phonebox/releases/latest', appQr: box('demo app') });
+        link: '/pair/#v=1&pc=DEMO-PC&fp=demo&port=8766&h=192.168.1.20&c=demo',
+        qr: box('demo pairing'), app: '/pair/', appQr: box('demo app') });
     }
     if (path === '/api/pair/status') return json({ claims: 0 });
     if (path === '/api/pair/cancel' && method === 'POST') return json({});
     if (path === '/api/lan') return json({ configured: true, active: true, port: 8766, restartNeeded: false, hosts: ['192.168.1.20', '100.101.102.103'], fingerprint: 'demo' });
-    if (path === '/api/update') return json({ status: { agentVersion: VERSION, appVersion: VERSION, latest: VERSION, releaseUrl: 'https://github.com/ersinkoc/phonebox/releases/latest', agentUpdate: false, appUpdate: false,
+    if (path === '/api/update') return json({ status: { agentVersion: VERSION, appVersion: VERSION, latest: VERSION, releaseUrl: '#', agentUpdate: false, appUpdate: false,
       lastCheck: now() - 3600e3, state: 'idle', error: null }, auto: (await config()).updates?.auto !== false, installed: true });
     if (path === '/api/stocks') return json({ quotes: [
       { code: 'sh000001', name: 'Shanghai Composite', price: 3375.21, change: 17.12, changePct: 0.51 },
@@ -1012,12 +1025,17 @@
     return json({ error: 'not in the demo' }, 404);
   }
 
-  window.fetch = async (input, init = {}) => {
+  const demoFetch = async (input, init = {}) => {
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
     const i = url.pathname.indexOf('/api/');
     if (url.origin !== location.origin || i < 0) return realFetch(input, init);
     return handle((init.method || 'GET').toUpperCase(), url.pathname.slice(i), url.searchParams, init.body, new Headers(init.headers || {}));
   };
+  try {
+    Object.defineProperty(window, 'fetch', { value: demoFetch, configurable: true, writable: true });
+  } catch (_) {
+    try { window.fetch = demoFetch; } catch (__) {}
+  }
 
   // Album art and radio logos are <img>, which fetch() does not see: swap their address for the demo cover.
   // App icons become a coloured tile with the app's initial.
@@ -1065,7 +1083,21 @@
   }
 
   window.PhoneBoxDemo = { emit, ask,
-    reset() { localStorage.removeItem('pb-demo-config'); store.set('pb-demo-version', cfgVersion() + 1); },
+    async setHardwareTheme(theme, accent) {
+      const c = await loadConfig();
+      c.display = { ...(c.display || {}), theme, accent, artTint: false };
+      store.set('pb-demo-config-v3', c);
+      store.set('pb-demo-version', cfgVersion() + 1);
+      bc.postMessage({ type: 'theme', theme, accent });
+      emit('refresh', null, true);
+    },
+    reset() {
+      localStorage.removeItem('pb-demo-config-v3');
+      localStorage.removeItem('pb-demo-config-v2');
+      localStorage.removeItem('pb-demo-config');
+      localStorage.removeItem('cfg');
+      store.set('pb-demo-version', cfgVersion() + 1);
+    },
     // the agent restarted: PushStore keeps events in memory only, so its counter and backlog start over
     restart() { seq = 0; events.length = 0; } };
 })();

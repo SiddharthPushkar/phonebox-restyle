@@ -1,0 +1,12 @@
+{
+  "name": "phonebox-demo",
+  "version": "0.9.31",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node server.js --build",
+    "start": "node server.js",
+    "lint": "node --check server.js"
+  }
+}

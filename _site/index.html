@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneBox — Live Demo &amp; Layout Editor</title>
+<meta name="description" content="Turn an old Android phone into a desk panel for your computer. Interactive browser demo of the PhoneBox panel, widgets, and visual layout editor.">
+<meta property="og:title" content="PhoneBox — Live Demo &amp; Layout Editor">
+<meta property="og:description" content="Turn an old Android phone into a desk panel for your computer. Interactive browser demo of the PhoneBox panel, widgets, and visual layout editor.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f2ec;
+  --surface: #ffffff;
+  --surface-alt: #ebe7de;
+  --surface-hover: #e4dfd4;
+  --line: #d8d3c8;
+  --line-strong: #bdb7a9;
+  --text: #161513;
+  --muted: #66635b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-ink: #ffffff;
+  --chassis-outer: #e4dfd4;
+  --chassis-inner: #f4f2ec;
+  --chassis-line: #c8c2b4;
+  color-scheme: light;
+}
+html.dark {
+  --bg: #11100e;
+  --surface: #191815;
+  --surface-alt: #22201c;
+  --surface-hover: #2b2924;
+  --line: #2d2a25;
+  --line-strong: #423e37;
+  --text: #f4f2ec;
+  --muted: #9c978d;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-ink: #ffffff;
+  --chassis-outer: #201f1c;
+  --chassis-inner: #11100e;
+  --chassis-line: #3a3732;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+code, .mono {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3-Zone Top Bar Contract */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.nav-link {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-bottom: 2px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease;
+  text-decoration: none;
+}
+.nav-link:hover { color: var(--text); }
+.nav-link.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.cta-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+.cta-btn:hover { background: var(--accent-hover); }
+.cta-btn:active { transform: scale(0.98); }
+
+/* Workbench Shell */
+.workbench {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px 28px 28px;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left Industrial Control Rail */
+.control-rail {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 72px;
+}
+.rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rail-heading {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rail-meta {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.page-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.rail-page-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.rail-page-btn:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}
+.rail-page-btn.active {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+}
+.rail-page-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.rail-page-btn.active .rail-page-num {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.rail-divider {
+  height: 1px;
+  background: var(--line);
+}
+
+/* OLED Finish Presets */
+.preset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.preset-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.preset-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+.preset-btn.active {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+/* Surface Mode Switch */
+.surface-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.surf-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.surf-btn.active {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Main Stage Area */
+.stage-area {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.stage-area[data-mode="split"] {
+  grid-template-columns: minmax(420px, 540px) minmax(0, 1fr);
+}
+.stage-area[data-mode="editor"] .hardware-column {
+  display: none;
+}
+.stage-area[data-mode="panel"] .editor-column {
+  display: none;
+}
+
+.hardware-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Industrial Hardware Frame */
+.hardware-unit {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.unit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.unit-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.unit-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.unit-spec {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rocker-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hw-key {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 5px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 100ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+.hw-key:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+.hw-key:active {
+  transform: translateY(1px);
+}
+
+/* CNC Anodized Display Bezel */
+.chassis {
+  position: relative;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--chassis-outer);
+  border: 1px solid var(--chassis-line);
+  box-shadow: 0 10px 28px rgba(22, 21, 19, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 780 / 360;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--chassis-inner);
+  border: 1px solid var(--chassis-line);
+}
+.screen iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 780px;
+  height: 360px;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+/* 3-Module Tactile Action Console */
+.console-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.console-module {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mod-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mod-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.mod-code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.mod-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.mod-btn {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 100ms ease;
+}
+.mod-btn:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.mod-btn:active {
+  transform: translateY(1px);
+}
+
+/* Embedded Layout Editor Column */
+.editor-column {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+  min-height: 580px;
+}
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+.editor-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.editor-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.editor-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--bg);
+}
+
+/* Quiet Footer */
+footer {
+  padding: 12px 28px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1120px) {
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+  .control-rail {
+    position: static;
+  }
+  .page-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: none;
+  }
+  .rail-page-btn {
+    width: auto;
+  }
+  .stage-area[data-mode="split"] {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .topbar { padding: 10px 16px; gap: 12px; }
+  .workbench { padding: 14px 16px 20px; }
+  .console-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="#panel" class="brand" id="brandLink"><img src="favicon.svg" alt="" width="22" height="22" style="border-radius:5px"><span>PhoneBox</span></a>
+
+  <nav class="topnav" aria-label="Workspace view">
+    <button type="button" class="nav-link active" data-view="panel">Hardware Stage</button>
+    <button type="button" class="nav-link" data-view="split">Split Studio</button>
+    <button type="button" class="nav-link" data-view="editor">Grid Editor</button>
+    <button type="button" class="nav-link" id="topOverviewBtn">Page Matrix</button>
+  </nav>
+
+  <button type="button" class="cta-btn" id="primaryModeBtn">Open Split Studio</button>
+</header>
+
+<main class="workbench">
+  <!-- Left Hardware Control Rail -->
+  <aside class="control-rail" aria-label="Hardware controls and page directory">
+    <div class="rail-section">
+      <div class="rail-heading">
+        <span>01. Active Pages</span>
+        <span class="rail-meta" id="pageCounter">01 / 30</span>
+      </div>
+      <div class="page-list" id="quickPages" role="navigation" aria-label="Desk panel pages"></div>
+    </div>
+
+    <div class="rail-divider"></div>
+
+    <div class="rail-section">
+      <div class="rail-heading">
+        <span>02. Screen Accent</span>
+        <span class="rail-meta">LIVE</span>
+      </div>
+      <div class="preset-grid" id="themePresets">
+        <button type="button" class="preset-btn active" data-theme="default" data-accent="#2563eb">Cobalt Blue</button>
+        <button type="button" class="preset-btn" data-theme="default" data-accent="#4f46e5">Indigo Pulse</button>
+        <button type="button" class="preset-btn" data-theme="default" data-accent="#0d9488">Teal Lab</button>
+        <button type="button" class="preset-btn" data-theme="midnight" data-accent="#3b82f6">Carbon Dark</button>
+      </div>
+    </div>
+
+    <div class="rail-divider"></div>
+
+    <div class="rail-section">
+      <div class="rail-heading">
+        <span>03. Studio Surface</span>
+        <button type="button" class="rail-meta" id="resetLayout" style="background:none;border:0;cursor:pointer;text-decoration:underline;">Reset</button>
+      </div>
+      <div class="surface-toggle" role="group" aria-label="Studio lighting theme">
+        <button type="button" class="surf-btn active" data-surface="light">Alabaster</button>
+        <button type="button" class="surf-btn" data-surface="dark">Carbon</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Stage + Embedded Visual Layout Editor -->
+  <div class="stage-area" id="studioGrid" data-mode="panel">
+    <section class="hardware-column" aria-label="Live desk panel hardware unit">
+      <div class="hardware-unit">
+        <div class="unit-bar">
+          <div class="unit-title-group">
+            <h1 class="unit-title" id="activePageTitle">Desk Panel</h1>
+            <span class="unit-spec">780 × 360 · 12×6 GRID · v0.10.2</span>
+          </div>
+          <div class="rocker-group">
+            <button type="button" class="hw-key" id="prev" title="Previous page">◀ PREV</button>
+            <button type="button" class="hw-key" id="next" title="Next page">NEXT ▶</button>
+            <button type="button" class="hw-key" id="overview" title="Open all pages matrix">▦ MATRIX</button>
+          </div>
+        </div>
+
+        <div class="chassis">
+          <div class="screen">
+            <iframe id="panel" src="panel/" title="PhoneBox panel"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Module Tactile Test Console -->
+      <div class="console-grid">
+        <div class="console-module">
+          <div>
+            <div class="mod-head">
+              <span class="mod-title">01. System Toast</span>
+              <span class="mod-code">/api/notify</span>
+            </div>
+            <p class="mod-desc">Dispatch build alerts, deploy confirmations, and hardware warnings to the screen.</p>
+          </div>
+          <button type="button" class="mod-btn" id="notify">Trigger Toast Alert</button>
+        </div>
+
+        <div class="console-module">
+          <div>
+            <div class="mod-head">
+              <span class="mod-title">02. AI Agent Gate</span>
+              <span class="mod-code">/api/ask</span>
+            </div>
+            <p class="mod-desc">Simulate a Claude Code tool execution prompt for physical Allow / Deny approval.</p>
+          </div>
+          <button type="button" class="mod-btn" id="approval">Request Tool Approval</button>
+        </div>
+
+        <div class="console-module">
+          <div>
+            <div class="mod-head">
+              <span class="mod-title">03. Live Telemetry</span>
+              <span class="mod-code" id="actionFeedback">/api/push</span>
+            </div>
+            <p class="mod-desc">Push real-time sensor temperatures, progress bars, and CI build states.</p>
+          </div>
+          <button type="button" class="mod-btn" id="pushMetric">Inject Webhook Value</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="editor-column" aria-label="Visual layout editor">
+      <div class="editor-head">
+        <div>
+          <span class="editor-title">Visual Grid &amp; Widget Architect</span>
+          <span class="editor-sub"> · 138 widgets · 30 templates</span>
+        </div>
+        <button type="button" class="hw-key" id="closeEditorBtn">Focus Hardware</button>
+      </div>
+      <iframe id="editorFrame" class="editor-frame" title="PhoneBox layout editor"></iframe>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>PhoneBox v0.10.2 · Tactile Desk Panel &amp; Control Deck</span>
+  <span class="mono">USBADB · TLS-WIFI · 138 WIDGETS · 30 TEMPLATES</span>
+</footer>
+
+<script>
+const frame = document.getElementById('panel');
+const screen = frame.parentElement;
+const fit = () => {
+  if (screen.clientWidth > 0) {
+    frame.style.transform = `scale(${screen.clientWidth / 780})`;
+  }
+};
+new ResizeObserver(fit).observe(screen);
+fit();
+
+const panel = () => frame.contentWindow;
+const feedback = document.getElementById('actionFeedback');
+let feedbackTimer = 0;
+function showStatus(msg) {
+  feedback.textContent = msg;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { feedback.textContent = '/api/push'; }, 2600);
+}
+
+// Clear any stale legacy theme cache so the mobile screen UI defaults to Alabaster + Cobalt Blue
+try { localStorage.removeItem('cfg'); } catch {}
+
+function syncPanelVisualTheme(theme, accent) {
+  const isDark = theme === 'midnight' || theme === 'amoled' || theme === 'graphite';
+  document.documentElement.style.setProperty('--accent', accent);
+  panel()?.applyStudioTheme?.(theme, accent);
+  const pd = frame.contentDocument;
+  if (pd && pd.body) {
+    pd.body.dataset.theme = theme;
+    const r = parseInt(accent.slice(1, 3), 16);
+    const g = parseInt(accent.slice(3, 5), 16);
+    const b = parseInt(accent.slice(5, 7), 16);
+    for (const el of [pd.documentElement, pd.body]) {
+      el.style.setProperty('--accent', `rgb(${r}, ${g}, ${b})`);
+      el.style.setProperty('--ambient', `${r}, ${g}, ${b}`);
+      el.style.setProperty('--cpu', accent);
+    }
+  }
+  const ed = document.getElementById('editorFrame')?.contentDocument;
+  if (ed && ed.documentElement) {
+    ed.documentElement.classList.toggle('dark', isDark);
+    ed.documentElement.style.setProperty('--accent', accent);
+    ed.querySelectorAll('[data-nav-surface]').forEach((b) => {
+      b.classList.toggle('on', b.dataset.navSurface === (isDark ? 'dark' : 'light'));
+    });
+    ed.querySelectorAll('[data-nav-accent]').forEach((b) => {
+      const match = b.dataset.navAccent?.toLowerCase() === accent.toLowerCase() &&
+        ((b.dataset.navTheme === 'midnight') === isDark);
+      b.classList.toggle('on', match);
+    });
+  }
+}
+
+// Studio Surface Light/Dark Switch (synchronizes both outer studio & mobile screen UI)
+document.querySelectorAll('[data-surface]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const dark = btn.dataset.surface === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    document.querySelectorAll('[data-surface]').forEach((b) => b.classList.toggle('active', b === btn));
+    const theme = dark ? 'midnight' : 'default';
+    const accent = dark ? '#3b82f6' : '#2563eb';
+    await panel()?.PhoneBoxDemo?.setHardwareTheme?.(theme, accent);
+    syncPanelVisualTheme(theme, accent);
+  });
+});
+
+// Mobile Screen Accent Switcher
+document.querySelectorAll('#themePresets [data-theme]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    document.querySelectorAll('#themePresets [data-theme]').forEach((b) => b.classList.toggle('active', b === btn));
+    const theme = btn.dataset.theme;
+    const accent = btn.dataset.accent;
+    const isDarkTheme = theme === 'midnight' || theme === 'amoled' || theme === 'graphite';
+    document.documentElement.classList.toggle('dark', isDarkTheme);
+    document.querySelectorAll('[data-surface]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.surface === (isDarkTheme ? 'dark' : 'light'));
+    });
+    await panel()?.PhoneBoxDemo?.setHardwareTheme?.(theme, accent);
+    syncPanelVisualTheme(theme, accent);
+    showStatus(`Finish: ${btn.textContent}`);
+  });
+});
+
+// Workspace View Mode Switching (Hardware Stage | Split Studio | Grid Editor)
+const studioGrid = document.getElementById('studioGrid');
+const editorFrame = document.getElementById('editorFrame');
+const primaryModeBtn = document.getElementById('primaryModeBtn');
+const viewButtons = document.querySelectorAll('[data-view]');
+
+function setViewMode(mode) {
+  studioGrid.dataset.mode = mode;
+  viewButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.view === mode));
+  if ((mode === 'split' || mode === 'editor') && !editorFrame.getAttribute('src')) {
+    editorFrame.setAttribute('src', 'settings/#pages');
+  }
+  primaryModeBtn.textContent = mode === 'panel' ? 'Open Split Studio' : 'Focus Hardware Stage';
+  setTimeout(fit, 30);
+}
+
+viewButtons.forEach((btn) => {
+  btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+});
+primaryModeBtn.addEventListener('click', () => {
+  setViewMode(studioGrid.dataset.mode === 'panel' ? 'split' : 'panel');
+});
+document.getElementById('closeEditorBtn').addEventListener('click', () => setViewMode('panel'));
+document.getElementById('brandLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  setViewMode('panel');
+});
+document.getElementById('topOverviewBtn').addEventListener('click', () => {
+  if (studioGrid.dataset.mode === 'editor') setViewMode('panel');
+  panel()?.openOverview?.();
+});
+
+// Left Rail Page Directory synced with the live panel iframe
+const quickPages = document.getElementById('quickPages');
+const pageCounter = document.getElementById('pageCounter');
+const activePageTitle = document.getElementById('activePageTitle');
+const FEATURED_COUNT = 14;
+
+function jumpToPanelPage(index) {
+  if (studioGrid.dataset.mode === 'editor') setViewMode('panel');
+  const pw = panel();
+  const pd = frame.contentDocument;
+  if (!pw || !pd) return;
+  if (typeof pw.goPage === 'function') {
+    pw.goPage(index);
+  } else {
+    pw.openOverview?.();
+    const tiles = pd.querySelectorAll('#ovGrid .ov-tile');
+    if (tiles[index]) tiles[index].click();
+  }
+  setTimeout(syncQuickPages, 50);
+}
+
+function syncQuickPages() {
+  const pd = frame.contentDocument;
+  if (!pd) return;
+  const dots = Array.from(pd.querySelectorAll('#dots .dot'));
+  if (!dots.length) return;
+
+  const activeIdx = Math.max(0, dots.findIndex((d) => d.classList.contains('on')));
+  const activeName = dots[activeIdx]?.querySelector('.dot-nm')?.textContent?.trim() || 'Desk Panel';
+  pageCounter.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(dots.length).padStart(2, '0')}`;
+  activePageTitle.textContent = activeName;
+
+  const existing = quickPages.querySelectorAll('button[data-page-idx]');
+  if (existing.length !== Math.min(FEATURED_COUNT, dots.length)) {
+    quickPages.replaceChildren();
+    dots.slice(0, FEATURED_COUNT).forEach((dot, idx) => {
+      const name = dot.querySelector('.dot-nm')?.textContent?.trim() || `Page ${idx + 1}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rail-page-btn' + (dot.classList.contains('on') ? ' active' : '');
+      btn.dataset.pageIdx = String(idx);
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = name;
+      const numSpan = document.createElement('span');
+      numSpan.className = 'rail-page-num';
+      numSpan.textContent = String(idx + 1).padStart(2, '0');
+
+      btn.append(labelSpan, numSpan);
+      btn.addEventListener('click', () => jumpToPanelPage(idx));
+      quickPages.appendChild(btn);
+    });
+  } else {
+    existing.forEach((btn, idx) => {
+      btn.classList.toggle('active', dots[idx]?.classList.contains('on'));
+    });
+  }
+}
+
+let panelReadyTimer = 0;
+function startPanelSync() {
+  fit();
+  const activePreset = document.querySelector('#themePresets .preset-btn.active');
+  const isDark = document.documentElement.classList.contains('dark');
+  const currentTheme = activePreset?.dataset.theme || (isDark ? 'midnight' : 'default');
+  const currentAccent = activePreset?.dataset.accent || (isDark ? '#3b82f6' : '#2563eb');
+  syncPanelVisualTheme(currentTheme, currentAccent);
+  clearInterval(panelReadyTimer);
+  panelReadyTimer = setInterval(() => {
+    const pd = frame.contentDocument;
+    if (pd && pd.querySelectorAll('#dots .dot').length > 0) {
+      const preset = document.querySelector('#themePresets .preset-btn.active');
+      const dark = document.documentElement.classList.contains('dark');
+      syncPanelVisualTheme(
+        preset?.dataset.theme || (dark ? 'midnight' : 'default'),
+        preset?.dataset.accent || (dark ? '#3b82f6' : '#2563eb')
+      );
+      syncQuickPages();
+      const dotsEl = pd.getElementById('dots');
+      if (dotsEl && !dotsEl.dataset.observed) {
+        dotsEl.dataset.observed = '1';
+        new MutationObserver(syncQuickPages).observe(dotsEl, { subtree: true, attributes: true, childList: true });
+      }
+      clearInterval(panelReadyTimer);
+    }
+  }, 150);
+}
+frame.addEventListener('load', startPanelSync);
+startPanelSync();
+
+document.getElementById('prev').onclick = () => {
+  panel()?.onAndroidKey?.('prev');
+  setTimeout(syncQuickPages, 80);
+};
+document.getElementById('next').onclick = () => {
+  panel()?.onAndroidKey?.('next');
+  setTimeout(syncQuickPages, 80);
+};
+document.getElementById('overview').onclick = () => panel()?.openOverview?.();
+
+// Live Interactive Demo Actions
+const notes = [
+  { title: 'Build #143', text: 'main passed in 2m 48s', level: 'ok' },
+  { title: 'Deploy', text: 'Production is live', level: 'ok' },
+  { title: 'Doorbell', text: 'Someone is at the front door', level: 'warn' },
+  { title: 'Disk space', text: 'Volume D: is 95% full', level: 'error' },
+];
+let noteIdx = 0;
+document.getElementById('notify').onclick = () => {
+  const item = notes[noteIdx++ % notes.length];
+  panel()?.PhoneBoxDemo?.emit('notify', item);
+  showStatus(`Toast: ${item.title}`);
+};
+
+document.getElementById('approval').onclick = () => {
+  panel()?.PhoneBoxDemo?.ask();
+  showStatus('Prompt active');
+};
+
+const webhookPresets = [
+  { key: 'temperature', value: 23.8, label: 'temp → 23.8°C' },
+  { key: 'progress', value: { value: 92 }, label: 'prog → 92%' },
+  { key: 'build', value: { value: 'passed', sub: 'release · 1m 42s' }, label: 'build → ok' },
+];
+let webhookIdx = 0;
+const demoChannel = new BroadcastChannel('phonebox-demo');
+document.getElementById('pushMetric').onclick = () => {
+  const item = webhookPresets[webhookIdx++ % webhookPresets.length];
+  demoChannel.postMessage({ type: 'push', key: item.key, value: item.value });
+  fetch(`/api/push/${encodeURIComponent(item.key)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(item.value),
+  }).catch(() => {});
+  showStatus(item.label);
+};
+
+document.getElementById('resetLayout').onclick = () => {
+  panel()?.PhoneBoxDemo?.reset();
+  frame.contentWindow?.location.reload();
+  if (editorFrame.getAttribute('src')) {
+    editorFrame.contentWindow?.location.reload();
+  }
+  showStatus('Reset complete');
+};
+</script>
+</body>
+</html>

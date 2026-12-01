@@ -1,0 +1,8 @@
+{
+  "name": "PhoneBox — Live Demo & Layout Editor",
+  "description": "Turn an old Android phone into a desk panel for your computer. Interactive browser demo of the PhoneBox panel, widgets, and visual layout editor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
