@@ -135,3 +135,7 @@ body::before { opacity: .45; }
 
 /* ---------- page bar ---------- */
 #dots.pagebar { background: rgba(19, 21, 24, .86); border-color: var(--line); }
+
+/* Monitor power: one Mic-style tile per monitor */
+.deck-monitors { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: minmax(64px, 1fr); gap: 10px; width: 100%; height: 100%; }
+.deck-monitors .key { width: 100%; height: 100%; }

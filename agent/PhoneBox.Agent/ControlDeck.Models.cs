@@ -51,7 +51,7 @@ public sealed record DeckAudio(bool Available, string? Error, IReadOnlyList<Deck
     IReadOnlyDictionary<string, string>? Defaults = null);
 public sealed record DeckMedia(string Id, string Name, string Title, bool Playing, long Position, long Duration,
     bool CanSeek, bool CanShuffle, bool CanRepeat, bool Shuffle, string Repeat);
-public sealed record DeckMonitor(string Id, string Name, int? Brightness, int Width, int Height, int Hz);
+public sealed record DeckMonitor(string Id, string Name, int? Brightness, int Width, int Height, int Hz, bool Active = true);
 /// <summary>A control's answer. <see cref="Mics"/> and <see cref="Camera"/> are set only by "mics-camera-off" (and
 /// <see cref="Mics"/> by "mics-on"), so the phone can say in its own language what happened to each.</summary>
 public sealed record DeckResult(bool Ok, string? Error = null, string? Lease = null,
@@ -68,6 +68,7 @@ internal interface IDeckNative : IDisposable
     bool DefaultDevice(string id, int? role = null);
     IReadOnlyList<DeckMonitor> Monitors();
     bool Brightness(string id, int value);
+    bool DisplayPower(string id, bool on) => false;
     IReadOnlyList<DeckItem> PowerPlans();
     Task<bool> PlatformAction(string kind, string target, string? argument, int value, CancellationToken ct);
     string? ActionState(DeckAction action) => null;

@@ -302,6 +302,11 @@ public sealed partial class ControlDeck : BackgroundService
                     else { StopRadio(id, clearLast: true); }
                     ok = true; break;
                 case "action": return await Action(id, op, value, ct);
+                case "display-power":
+                    // switch one monitor off / on in Windows (like Win+P, but per monitor); the next read picks up the new state
+                    ok = !string.IsNullOrEmpty(id) && op is "on" or "off" && _native.DisplayPower(id!, op == "on");
+                    if (ok) lock (_state) _monitors = _monitors.Select(m => m.Id == id ? m with { Active = op == "on" } : m).ToArray();
+                    break;
                 case "brightness":
                     // one set at a time, so the level shown is the one the monitor got last when a drag sends sets at once
                     lock (_brightnessGate)

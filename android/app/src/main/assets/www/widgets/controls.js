@@ -664,6 +664,22 @@ export function registerDeckWidget(type, title, mode = type) {
             rows.set(m.id, { ...s, el: h('div', 'deck-channel', h('div', 'deck-channel-name', m.name), s.input, s.number) }); }
             const row = rows.get(m.id); row.input.disabled = m.brightness == null; row.set(m.brightness || 0); if (m.brightness == null) row.number.textContent = tp('DDC/CI unavailable'); return row.el; }));
         };
+      } else if (mode === 'monitor-power') {
+        const list = h('div', 'deck-monitors'); box.append(list); let key = '';
+        render = data => {
+          const items = data.monitors || [];
+          const sig = JSON.stringify(items.map(m => [m.id, m.active])); if (sig === key) return; key = sig;
+          if (!items.length) { empty(list, t('w.noMonitors')); return; }
+          // one tile per monitor, like the Mic key: tap to switch it off or on; red while it is off, a green dot while it is on
+          list.replaceChildren(...items.map((m, i) => {
+            const isOn = m.active !== false, name = 'Monitor ' + (i + 1);
+            const tile = h('button', 'key toggle' + (isOn ? ' on' : ''), h('span', 'k-icon', '\ud83d\udda5\ufe0f'), h('span', 'k-label', name));
+            tile.style.setProperty('--k', isOn ? '#3b82f6' : '#ef4444');
+            tile.setAttribute('aria-pressed', String(isOn));
+            tile.addEventListener('click', async () => { tile.disabled = true; try { await deckCommand('display-power', { id: m.id, op: isOn ? 'off' : 'on' }); } finally { tile.disabled = false; key = ''; } });
+            return tile;
+          }));
+        };
       } else if (mode === 'radio') render = radioView(box, o);
       else render = actionsView(box, o, type);
       return {
@@ -687,7 +703,7 @@ for (const [type, title, mode] of [
   ['audio-outputs', 'Output selection', 'outputs'], ['push-to-talk', 'Push to talk', 'ptt'], ['audio-profiles', 'Audio profiles', 'profiles'],
   ['audio-ducking', 'Audio ducking', 'duck'], ['media-sources', 'Media sources', 'sources'], ['media-remote', 'Media remote', 'remote'],
   ['media-seek', 'Playback position', 'seek'], ['media-modes', 'Shuffle and repeat', 'modes'], ['media-sleep', 'Music sleep timer', 'sleep'],
-  ['brightness', 'Display brightness', 'brightness'], ['power-plans', 'Power plans', 'plans'], ['desktops', 'Virtual desktops', 'desktops'],
+  ['brightness', 'Display brightness', 'brightness'], ['monitor-power', 'Monitor power', 'monitor-power'], ['power-plans', 'Power plans', 'plans'], ['desktops', 'Virtual desktops', 'desktops'],
   ['system-keys', 'Lock and displays', 'system'], ['power-controls', 'Power controls', 'power'], ['pc-listen', 'Listen to PC audio', 'listen'],
 ]) registerDeckWidget(type, title, mode);
 for (const type of Object.keys(groups)) registerDeckWidget(type, type.split('-').map(s => s[0].toUpperCase() + s.slice(1)).join(' '));

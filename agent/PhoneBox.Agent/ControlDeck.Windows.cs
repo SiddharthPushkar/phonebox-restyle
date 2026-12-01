@@ -20,14 +20,18 @@ internal sealed partial class WindowsDeckNative
         {
             if (Environment.TickCount64 - _monitorAt < 30_000 && _monitors.Count > 0) return _monitors;
             _monitorAt = Environment.TickCount64;
-            _monitors = Screen.AllScreens.Select(s =>
+            var attached = Screen.AllScreens.Select(s =>
             {
                 var mode = Mode(s.DeviceName);
                 var brightness = Physical(s, h => GetMonitorBrightness(h, out var min, out var current, out var max) && max > min
                     ? (int?)Math.Round((current - min) * 100d / (max - min)) : null);
                 return new DeckMonitor(s.DeviceName, s.DeviceName + (s.Primary ? " (primary)" : ""), brightness,
                     (int)mode.Width, (int)mode.Height, (int)mode.Frequency);
-            }).ToArray();
+            }).ToList();
+            // monitors that are connected but switched off in Windows are still listed, so they can be switched back on
+            foreach (var name in ConnectedOffDisplays().Where(n => attached.All(m => m.Id != n)))
+                attached.Add(new DeckMonitor(name, name, null, 0, 0, 0, false));
+            _monitors = attached.OrderBy(m => DisplayNumber(m.Id)).ToArray();
             return _monitors;
         }
     }
@@ -189,6 +193,66 @@ internal sealed partial class WindowsDeckNative
         ShowWindow(handle, 9);
         return SetWindowPos(handle, 0, rect.X, rect.Y, rect.Width, rect.Height, 0x14);
     }
+    private static int DisplayNumber(string id) => int.TryParse(new string(id.Where(char.IsDigit).ToArray()), out var n) ? n : 0;
+    private static string DisplayStatePath => Path.Combine(AppPaths.LocalDir, "display-power.json");
+    private static IEnumerable<string> ConnectedOffDisplays()
+    {
+        // one entry per monitor: a laptop panel shows up under every output of the integrated GPU, so the first output that
+        // can actually list modes stands for it
+        var seen = new HashSet<string>();
+        for (uint i = 0; ; i++)
+        {
+            var d = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
+            if (!EnumDisplayDevices(null, i, ref d, 0)) yield break;
+            if ((d.StateFlags & 0x1) != 0 || (d.StateFlags & 0x8) != 0) continue; // attached to the desktop, or a mirroring driver
+            var m = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
+            if (!EnumDisplayDevices(d.DeviceName, 0, ref m, 0) || seen.Contains(m.DeviceId)) continue;
+            var probe = new DisplayMode { Size = (ushort)Marshal.SizeOf<DisplayMode>(), DeviceName = "", FormName = "" };
+            if (!EnumDisplaySettingsEx(d.DeviceName, 0, ref probe, 0) || probe.Width == 0) continue;
+            seen.Add(m.DeviceId);
+            yield return d.DeviceName;
+        }
+    }
+    public bool DisplayPower(string id, bool on)
+    {
+        lock (_hardwareGate)
+        {
+            try
+            {
+                var saved = File.Exists(DisplayStatePath) ? JsonSerializer.Deserialize<Dictionary<string, int[]>>(File.ReadAllText(DisplayStatePath)) ?? [] : [];
+                var mode = new DisplayMode { Size = (ushort)Marshal.SizeOf<DisplayMode>(), DeviceName = "", FormName = "" };
+                const uint Position = 0x20, Width = 0x80000, Height = 0x100000, Freq = 0x400000, Update = 0x1, NoReset = 0x10000000;
+                if (!on)
+                {
+                    if (Screen.AllScreens.Length <= 1 || Screen.AllScreens.All(s => s.DeviceName != id)) return false; // never switch off the last monitor
+                    var cur = Mode(id);
+                    saved[id] = [cur.X, cur.Y, (int)cur.Width, (int)cur.Height, (int)cur.Frequency];
+                    Directory.CreateDirectory(AppPaths.LocalDir);
+                    File.WriteAllText(DisplayStatePath, JsonSerializer.Serialize(saved));
+                    mode = cur; mode.Width = 0; mode.Height = 0; mode.Fields = Position | Width | Height;
+                }
+                else
+                {
+                    var cur = Mode(id);
+                    if (cur.Width == 0) EnumDisplaySettingsEx(id, -2, ref cur, 0);   // the mode Windows remembers for it
+                    mode = cur;
+                    if (saved.TryGetValue(id, out var s) && s.Length == 5) { mode.X = s[0]; mode.Y = s[1]; mode.Width = (uint)s[2]; mode.Height = (uint)s[3]; mode.Frequency = (uint)s[4]; }
+                    else if (mode.Width == 0)
+                    {   // never seen: the largest mode the monitor offers, to the right of the others
+                        for (int n = 0; ; n++) { var m = new DisplayMode { Size = (ushort)Marshal.SizeOf<DisplayMode>(), DeviceName = "", FormName = "" }; if (!EnumDisplaySettingsEx(id, n, ref m, 0)) break; if (m.Width * m.Height >= mode.Width * mode.Height) { mode.Width = m.Width; mode.Height = m.Height; mode.Frequency = m.Frequency; } }
+                        mode.X = Screen.AllScreens.Max(sc => sc.Bounds.Right); mode.Y = 0;
+                    }
+                    if (mode.Width == 0) return false;
+                    mode.Fields = Position | Width | Height | (mode.Frequency > 0 ? Freq : 0);
+                }
+                if (ChangeDisplaySettingsEx(id, ref mode, 0, Update | NoReset, 0) != 0) return false;
+                var ok = ChangeDisplaySettingsExApply(null, 0, 0, 0, 0) == 0;
+                _monitorAt = 0;
+                return ok;
+            }
+            catch { return false; }
+        }
+    }
     private static bool DisplayProfile(string id, string profile)
     {
         if (!Screen.AllScreens.Any(s => s.DeviceName == id)) return false;
@@ -222,6 +286,13 @@ internal sealed partial class WindowsDeckNative
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string FormName;
         public ushort LogPixels; public uint Bits, Width, Height, Flags, Frequency, IcmMethod, IcmIntent, Media, Dither, Reserved1, Reserved2, PanningWidth, PanningHeight;
     }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] private struct DisplayDevice
+    {
+        public int Size; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceString;
+        public int StateFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceId; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceKey;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplayDevices(string? device, uint index, ref DisplayDevice dd, uint flags);
+    [DllImport("user32.dll", EntryPoint = "ChangeDisplaySettingsExW", CharSet = CharSet.Unicode)] private static extern int ChangeDisplaySettingsExApply(string? name, nint settings, nint window, uint flags, nint parameter);
     [DllImport("user32.dll")] private static extern nint MonitorFromPoint(Point point, uint flags);
     [DllImport("dxva2.dll")] private static extern bool GetNumberOfPhysicalMonitorsFromHMONITOR(nint h, out uint count);
     [DllImport("dxva2.dll", CharSet = CharSet.Unicode)] private static extern bool GetPhysicalMonitorsFromHMONITOR(nint h, uint count, [Out] PhysicalMonitor[] monitors);
