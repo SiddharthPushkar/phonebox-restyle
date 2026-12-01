@@ -482,6 +482,224 @@ nav a.on::before { color: var(--accent); }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
 }
+
+/* ---------------------------------------------------------------- restyle: app shell and calmer surfaces
+   A full-height sidebar flush to the left, neutral surfaces, roomier cards and one accent. Overrides only: no ids,
+   markup or behaviour change, so everything the script reads or binds stays where it was. */
+:root {
+  --bg: #f7f7f8; --panel: #ffffff; --panel-2: #f2f3f5; --line: #e6e7eb; --text: #111318; --muted: #6b6f78;
+  --accent: #0d9488; --accent-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(16, 18, 24, .04);
+  --side-w: 232px; --hdr-h: 57px; --r: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0c0e; --panel: #131417; --panel-2: #191b1f; --line: #24262b; --text: #eceef2; --muted: #8b9099;
+    --accent: #2dd4bf; --accent-ink: #042f2a; --shadow: none; }
+}
+body { font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; letter-spacing: -.003em; }
+
+/* top bar: spans the page, quiet, with the actions on the right */
+header { height: var(--hdr-h); padding: 0 20px; gap: 12px; background: color-mix(in srgb, var(--panel) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px); }
+header img { width: 24px; height: 24px; }
+header h1 { font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+header .ver { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--panel-2); }
+header .btn { min-height: 34px; padding: 6px 14px; }
+
+/* the sidebar: full height, flush left, its own surface */
+.layout { max-width: none; margin: 0; padding: 0; gap: 0; grid-template-columns: var(--side-w) minmax(0, 1fr); }
+nav { top: var(--hdr-h); height: calc(100vh - var(--hdr-h)); overflow-y: auto; padding: 16px 12px; gap: 2px;
+  background: var(--panel); border-right: 1px solid var(--line); }
+nav a { padding: 8px 10px; border-radius: 8px; font-size: 13.5px; min-height: 36px; }
+nav a::before { width: 17px; height: 17px; }
+nav a:hover:not(.on) { background: var(--panel-2); }
+nav a.on { background: var(--panel-2); border-color: transparent; color: var(--text); font-weight: 600; }
+nav a.on::before { color: var(--accent); }
+main { min-width: 0; padding: 32px clamp(20px, 4vw, 48px) 64px; }
+main > section { max-width: 1120px; margin: 0 auto; }
+
+/* section heads and cards */
+h2 { font-size: 26px; font-weight: 650; letter-spacing: -.02em; margin: 0 0 6px; }
+.lead { font-size: 13.5px; margin-bottom: 24px; }
+.card { border-radius: var(--r); padding: 20px 22px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.card h3 { font-size: 15px; font-weight: 600; letter-spacing: -.005em; margin: 0 0 4px; }
+.card h3 + .hint, .card h3 + p.hint { margin-top: 0; }
+.card h3 + * { margin-top: 12px; }
+.opt-section { font-size: 11.5px; letter-spacing: .04em; font-weight: 600; margin: 22px 0 12px; padding-top: 16px; }
+
+/* fields and controls: one height, soft fills, a visible focus ring */
+.field { gap: 6px; margin-bottom: 14px; }
+.field label { font-size: 12.5px; font-weight: 550; color: var(--text); }
+.field .hint, .hint { color: var(--muted); }
+input[type=text], input[type=number], input[type=time], input[type=url], input[type=password], select, textarea {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; min-height: 36px;
+}
+input[type=text]:hover, input[type=number]:hover, input[type=url]:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--text) 18%, var(--line)); }
+.btn { border-radius: 8px; font-weight: 500; }
+.btn.primary { font-weight: 600; }
+.icon-btn { border-radius: 8px; }
+.seg { border-radius: 9px; padding: 3px; gap: 2px; background: var(--panel-2); }
+.seg button { border-radius: 7px; background: transparent; min-height: 30px; font-weight: 500; }
+.seg button.on { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px var(--line); }
+@media (prefers-color-scheme: dark) { .seg button.on { background: color-mix(in srgb, var(--text) 13%, var(--panel)); } }
+.seg button:hover:not(.on) { background: color-mix(in srgb, var(--panel) 55%, transparent); }
+.switch span { background: color-mix(in srgb, var(--text) 16%, var(--line)); }
+input[type=range], input[type=checkbox], input[type=radio], progress { accent-color: var(--accent); }
+
+/* page list in the layout editor: same language as the sidebar */
+.ptab { border-radius: 8px; padding: 6px 10px; }
+.ptab.on { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow); }
+.ptab.on .pt-num { color: var(--accent); }
+.pt-n { background: var(--panel-2); }
+
+/* shortcut keys: the same tiles as the restyled panel (icon badge top-left, name bottom-left) */
+.key:not(.add) {
+  align-items: flex-start; justify-content: space-between; padding: 14px 16px; border-radius: 16px;
+  background: #131518; color: #f2f4f7; border: 1px solid rgba(255, 255, 255, .07);
+}
+.key:not(.add) .ki {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 19px;
+  background: color-mix(in srgb, var(--k) 22%, transparent); color: color-mix(in srgb, var(--k) 55%, white);
+}
+.key:not(.add) .ki img { width: 22px; height: 22px; }
+.key:not(.add) .kl { max-width: 100%; font-size: 13.5px; font-weight: 600; }
+.key:hover:not(.sel):not(.add) { border-color: color-mix(in srgb, var(--k) 55%, transparent); }
+.key.sel { border-color: var(--accent); }
+.key.add { border-radius: 16px; border-width: 1.5px; }
+.deck .key { aspect-ratio: 2.2; }
+
+/* the phone frame around the layout editor */
+.phone { border-radius: 30px; padding: 16px 20px; background: #050607; border-color: #1d2026; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px rgba(0, 0, 0, .18); }
+.wb { border-radius: 12px; background: #15181d; border-color: #262a31; }
+.canvas .cell { border-radius: 8px; }
+
+/* narrow windows: the sidebar becomes a row of pill tabs under the top bar */
+@media (max-width: 800px) {
+  header { height: auto; padding: 10px 16px; }
+  .layout { grid-template-columns: 1fr; }
+  nav { position: sticky; top: var(--hdr-h); z-index: 5; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: 10px 16px; gap: 6px;
+    border-right: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); }
+  nav a { border-radius: 99px; padding: 7px 14px; min-height: 38px; border: 1px solid var(--line); background: var(--panel); }
+  nav a.on { background: var(--text); color: var(--bg); border-color: transparent; }
+  nav a.on::before { color: inherit; }
+  main { padding: 20px 16px 48px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .grid2 > * { min-width: 0; }
+  #webhooks table { display: block; max-width: 100%; overflow-x: auto; }
+  #webhooks td.val { white-space: normal; overflow-wrap: anywhere; min-width: 120px; }
+  h2 { font-size: 22px; }
+  .card { padding: 16px; }
+}
+.lead-more { margin: 0 0 6px; }
+.lead-more summary { cursor: pointer; color: var(--muted); font-size: 13px; width: fit-content; }
+.lead-more p { margin-top: 6px; }
+.steps { margin: 4px 0 12px; font-size: 13.5px; }
+.steps i { font-style: normal; font-weight: 700; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 11px; }
+/* Desktop: the widget settings and the "Add a widget" list sit to the right of the preview, so they stay in view while you
+   place widgets. Narrower windows keep the stacked layout. */
+@media (min-width: 1500px) {
+  main > section#pages { max-width: 1600px; }
+  #pageEditor { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 16px; align-items: start; }
+  #pageEditor > #peHead, #pageEditor > #stage { grid-column: 1; }
+  #pageEditor > #peRest { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; padding-right: 2px; }
+  #peRest .ed-cols { grid-template-columns: 1fr; }
+  #peRest .palette { max-height: max(320px, calc(100vh - 360px)); }
+}
+/* General: the cards are grouped under four tabs instead of one very long page */
+.gtabs { position: sticky; top: var(--hdr-h, 57px); z-index: 6; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 0 12px; margin: 0 0 10px; background: var(--bg); }
+.gtabs button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: start; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 12px; padding: 9px 14px; cursor: pointer; font: inherit; min-width: 150px; }
+.gtabs button b { font-size: 13.5px; font-weight: 650; }
+.gtabs button small { font-size: 11.5px; color: var(--muted); }
+.gtabs button:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.gtabs button.on { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+#general .g-off { display: none !important; }
+@media (max-width: 800px) { .gtabs { top: calc(var(--hdr-h, 57px) + 58px); } .gtabs button { flex: 1 1 140px; min-width: 0; } }
+/* the selected widget's outline over the live preview */
+.pickbox { position: absolute; z-index: 6; pointer-events: none; border: 2px solid var(--accent); border-radius: 10px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+/* General: a yes / no setting is a row (the text on the left, a switch on the right) rather than a bare checkbox */
+#general label.check:has(> input[type=checkbox]) { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 18px; padding: 11px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+#general label.check:has(> input[type=checkbox]) > span { flex: 1; min-width: 0; }
+#general label.check > input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 38px; height: 22px; margin: 0; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); cursor: pointer; transition: background .15s, border-color .15s; }
+#general label.check > input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+#general label.check > input[type=checkbox]:checked { background: var(--accent); border-color: transparent; }
+#general label.check > input[type=checkbox]:checked::after { transform: translateX(16px); background: #fff; }
+#general label.check > input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a one-click remove button on each widget in the layout editor */
+.wb-x { position: absolute; top: 4px; right: 4px; z-index: 3; width: 22px; height: 22px; padding: 0; line-height: 20px; text-align: center; font-size: 16px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; opacity: 0; transition: opacity .12s; }
+.wb:hover .wb-x, .wb.sel .wb-x, .wb-x:focus-visible { opacity: 1; }
+.wb-x:hover { background: var(--danger); color: #fff; border-color: transparent; }
+@media (hover: none) { .wb-x { opacity: 1; } }
+/* "Add an app" picker */
+.appp-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .5); display: grid; place-items: center; padding: 16px; }
+.appp { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; width: min(460px, 100%); max-height: 80vh; display: flex; flex-direction: column; }
+.appp input[type=search] { width: 100%; box-sizing: border-box; }
+.appp-list { overflow: auto; display: flex; flex-direction: column; gap: 2px; min-height: 120px; }
+.appp-item { text-align: start; background: none; border: 0; border-radius: 8px; padding: 9px 10px; color: var(--text); font: inherit; cursor: pointer; }
+.appp-item:hover, .appp-item:focus-visible { background: var(--panel-2); outline: none; }
+/* settings search: a box above the section links; hits jump to the setting and flash it */
+.ssearch { position: relative; margin-bottom: 8px; }
+.ssearch input { width: 100%; box-sizing: border-box; }
+.ssearch-out { position: absolute; z-index: 30; left: 0; top: calc(100% + 4px); width: min(340px, 86vw); max-height: 60vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); padding: 4px; }
+.ssearch-out button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: start; background: none; border: 0; border-radius: 7px; padding: 7px 9px; color: var(--text); cursor: pointer; font: inherit; }
+.ssearch-out button:hover, .ssearch-out button:focus-visible { background: var(--panel-2); outline: none; }
+.ssearch-out small { color: var(--muted); font-size: 11.5px; }
+.ssearch-out .none { padding: 9px; color: var(--muted); font-size: 13px; }
+@keyframes sflash { 0%, 60% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.sflash { animation: sflash 2.2s ease-out; border-radius: 8px; }
+@media (max-width: 800px) { .ssearch { flex: 0 0 160px; margin: 0; } .ssearch-out { position: fixed; left: 16px; right: 16px; top: auto; width: auto; margin-top: 6px; } nav a { flex: none; white-space: nowrap; } }
+
+/* ---------------------------------------------------------------- refine: patterns from settings screens on Mobbin
+   (Linear, Devin, Dropbox Dash: grouped sidebar and label-left / control-right rows; Chatbase, Featurebase: the preview
+   on its own dotted stage). Overrides only, like the restyle block above. */
+
+/* sidebar: small group labels between the section links */
+.nav-group { margin: 16px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ssearch + .nav-group { margin-top: 8px; }
+@media (max-width: 800px) { .nav-group { display: none; } }
+
+/* form sections read better at a measure than edge to edge */
+main > section#general, main > section#advanced, main > section#webhooks { max-width: 920px; }
+@media (min-width: 801px) {
+  #general .gtabs { flex-wrap: nowrap; }
+  #general .gtabs button { flex: 1 1 0; min-width: 0; }
+  #general .gtabs button small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* General and Advanced: a setting with one control is a row, the name (and its hint) on the left, the control on the right */
+@media (min-width: 900px) {
+  :is(#general, #advanced) :not(.row) > .field:has(> label:first-child + :is(select, input, textarea, .row)):not(:has(> :nth-child(3):not(.hint), .field)):not(.grid2 .field) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); column-gap: 24px; row-gap: 2px; align-items: center;
+    margin: 0; padding: 12px 0; border-top: 1px solid var(--line); max-width: none !important;
+  }
+  :is(#general, #advanced) :not(.row) > .field:has(> label:first-child + :is(select, input, textarea, .row)):not(:has(> :nth-child(3):not(.hint), .field)):not(.grid2 .field) > :nth-child(2) {
+    grid-column: 2; grid-row: 1 / span 2; width: 100%;
+  }
+  :is(#general, #advanced) :not(.row) > .field:has(> label:first-child + :is(select, input, textarea, .row)):not(:has(> :nth-child(3):not(.hint), .field)):not(.grid2 .field) > :is(label, .hint) {
+    grid-column: 1; margin: 0;
+  }
+  :is(#general, #advanced) :not(.row) > .field:has(> label:first-child + :is(select, input, textarea, .row)):not(:has(> :nth-child(3):not(.hint), .field)):not(.grid2 .field) > label {
+    font-size: 13.5px; font-weight: 500;
+  }
+  /* sliders: a short track with the value and Inherit beside it */
+  :is(#general, #advanced) .field > .row:has(> input[type=range]) { flex-wrap: nowrap; gap: 8px !important; }
+  :is(#general, #advanced) .field > .row:has(> input[type=range]) > output { min-width: 72px !important; font-size: 12.5px; color: var(--muted); text-align: end; }
+}
+
+/* layout editor: the phone sits on its own dotted stage, like a canvas */
+#stage .canvas-wrap {
+  padding: clamp(16px, 3vw, 36px); border: 1px solid var(--line); border-radius: var(--r, 12px);
+  background-color: var(--panel-2);
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+#stage .stage-bar { margin-bottom: 10px; }
+
+/* page header: quiet toolbar actions, the destructive one only turns red on hover */
+#peHead .row > .btn.sm:not(.on) { border-color: transparent; background: transparent; color: var(--muted); }
+#peHead .row > .btn.sm:not(.on):hover { background: var(--panel-2); color: var(--text); }
+#peHead .row > .btn.sm.danger { color: var(--danger); }
+#peHead .row > .btn.sm.danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+#peHead .row > .btn.sm.on { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 </style>
 </head>
 <body>
@@ -501,10 +719,17 @@ nav a.on::before { color: var(--accent); }
 
 <div class="layout">
   <nav id="nav">
+    <div class="ssearch">
+      <input id="ssearch" type="search" placeholder="Search settings…" aria-label="Search settings" autocomplete="off" spellcheck="false">
+      <div id="ssearchOut" class="ssearch-out" hidden></div>
+    </div>
+    <div class="nav-group">Deck</div>
     <a href="#pages" class="on" data-i18n="s.nav.pages">Pages</a>
     <a href="#shortcuts" data-i18n="s.nav.shortcuts">Shortcuts</a>
+    <div class="nav-group">Automation</div>
     <a href="#rules" data-i18n="s.nav.rules">Rules</a>
     <a href="#webhooks" data-i18n="s.nav.webhooks">Webhooks</a>
+    <div class="nav-group">System</div>
     <a href="#general" data-i18n="s.nav.general">General</a>
     <a href="#advanced" data-i18n="s.nav.advanced">Advanced</a>
   </nav>
@@ -512,9 +737,12 @@ nav a.on::before { color: var(--accent); }
   <main>
     <section id="pages" class="on">
       <h2 data-i18n="s.nav.pages">Pages</h2>
+      <details class="lead-more"><summary>How pages work</summary>
       <p class="lead" data-i18n="s.pages.lead">Each page is a 12 × 6 grid of widgets. Pick a page on the left, arrange its widgets on the phone below and set their options.
         Drag pages to reorder them; the first one is the home page the panel returns to when idle. On the phone, swipe, use the volume keys,
         or tap a dot to go to its page (or slide along the dots to pick one); tap the current dot or the grid button next to the dots, or long-press an empty part of a page, for an overview of all pages.</p>
+      </details>
+      <p class="hint steps"><i>1</i> Pick a page on the left · <i>2</i> click a widget in the preview to edit it, drag to move, drag a corner to resize · <i>3</i> press <b>Save</b> (top right).</p>
       <div class="pages-layout">
         <div id="pageTabs"></div>
         <div id="pageEditor">
@@ -694,7 +922,7 @@ nav a.on::before { color: var(--accent); }
         <div class="row"><button class="btn sm" id="haTest" data-i18n="s.test">Test</button><span class="hint" id="haState"></span></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="discordCard">
         <h3 data-i18n="s.discord.title">Discord</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="discord.enabled"><span></span></label> <span data-i18n="s.discord.enable">Connect to the Discord app on this PC (for the Discord widget)</span></div>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.discord.hint">Create an application at discord.com/developers/applications, add the redirect http://127.0.0.1 under OAuth2, and copy its client ID and secret here. Discord asks you to approve PhoneBox once. If it refuses the login, add your account under the application's App Testers. Step by step: docs/DISCORD.md.</p>
@@ -814,7 +1042,14 @@ nav a.on::before { color: var(--accent); }
             <select data-bind="display.pageBar"><option value="dots" data-i18n="s.display.pageBar.dots">Dots</option><option value="auto" data-i18n="s.display.pageBar.auto">Page bar when you touch the dots</option><option value="bar" data-i18n="s.display.pageBar.bar">Page bar, always shown</option><option value="hidden" data-i18n="s.display.pageBar.hidden">Hidden</option></select></div>
           <div class="field" style="margin:0"><label data-i18n="s.display.pageBarSide">Page bar position</label>
             <select data-bind="display.pageBarSide"><option value="bottom" data-i18n="s.display.pageBarSide.bottom">Bottom</option><option value="left" data-i18n="s.display.pageBarSide.left">Left</option><option value="right" data-i18n="s.display.pageBarSide.right">Right</option></select></div>
+          <div class="field" style="margin:0"><label>Swipe direction</label>
+            <select data-bind="display.swipe"><option value="horizontal">Left / right</option><option value="vertical">Up / down</option></select></div>
+          <div class="field" style="margin:0"><label>Swipe down opens</label>
+            <select class="page-pick" data-bind="display.swipeDown"></select></div>
+          <div class="field" style="margin:0"><label>Swipe up opens</label>
+            <select class="page-pick" data-bind="display.swipeUp"></select></div>
         </div>
+        <span class="hint" style="display:block;margin-bottom:6px">With left / right page turns, the page picked here becomes a card of its own: it leaves the row of pages (no dot), slides in from the top on a swipe down or from the bottom on a swipe up, and the opposite swipe or Back puts it away. Lists and the screen's top and bottom edges keep their own swipes.</span>
         <span class="hint" data-i18n="s.display.pageBarHint">The page bar shows each page's icon and name; tap one to go there. Always shown, it takes a strip of the screen and the pages get a little smaller.</span>
       </div>
 
@@ -1102,6 +1337,7 @@ const ICONS = {
   settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
   play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   'alarm-clock': '<path d="M4 13a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
   'app-window': '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
@@ -1383,7 +1619,13 @@ const gridRows = () => editorScreen().rows;
 let selPage = 0;
 let selWidget = -1;
 let activeStackSubIdx = -1;
-const widgetDef = (type) => catalog.widgets.find((w) => w.type === type) || { type, name: type, icon: '◻', options: [], minW: 1, minH: 1, w: 2, h: 2 };
+// a widget with no options of its own (Focus history, for one) has no options list in the catalog; the editor needs an empty one
+const widgetDef = (type) => {
+  const d = catalog.widgets.find((w) => w.type === type);
+  if (!d) return { type, name: type, icon: '◻', options: [], minW: 1, minH: 1, w: 2, h: 2 };
+  d.options ??= [];
+  return d;
+};
 const curPage = () => cfg.pages[selPage];
 
 function deckCols() {
@@ -1549,6 +1791,7 @@ function fillHomeSelect() {
   sel.value = cfg.display.homePage || '';
 }
 
+let lhmNode = null;
 function renderPageEditor() {
   fillHomeSelect();
   const p = curPage();
@@ -1586,8 +1829,8 @@ function renderPageEditor() {
           h('select', { onchange: (e) => { p.idleSec = e.target.value === '' ? null : +e.target.value; changed(); } },
             ...[['', `${tc('default')} (${fmtIdle(cfg.display.idleReturnSec ?? 90)})`], ['0', tc('never')], ['30', tcv('{n} s', { n: 30 })], ['60', tcv('{n} min', { n: 1 })], ['120', tcv('{n} min', { n: 2 })], ['300', tcv('{n} min', { n: 5 })], ['900', tcv('{n} min', { n: 15 })], ['3600', tc('1 hour')]]
               .map(([v, l]) => h('option', { value: v, selected: String(p.idleSec ?? '') === v }, l)))),
-        h('button', { class: 'btn sm danger', disabled: cfg.pages.length === 1, onclick: () => {
-          if (!confirm(t('s.js.deletePageConfirm', { title: p.title }))) return;
+        h('button', { class: 'btn sm danger', disabled: cfg.pages.length === 1, onclick: async () => {
+          if (!(await confirmBox(t('s.js.deletePageConfirm', { title: p.title }), t('s.js.deletePage')))) return;
           cfg.pages.splice(selPage, 1); selWidget = -1; renderPages(); changed();
         } }, t('s.js.deletePage'))),
       h('div', { class: 'row', style: { gap: '10px', alignItems: 'center', marginTop: '10px' } },
@@ -1598,10 +1841,13 @@ function renderPageEditor() {
           } }), h('span')), t('s.js.photoBg')),
         ...(pbEnabled ? [h('span', { class: 'spacer' }), h('label', {}, t('s.js.photoBgDim')), pbRange, pbOutput] : []))));
   $('peHead').append(appearanceEditor(p, () => [cfg.display?.appearance], t('s.js.pageAppearance')));
+  // the sensor-source setup belongs with the widget settings, so it lives in the right-hand column (the node is kept, as this list is rebuilt)
+  lhmNode ??= $('lhmHelp'); lhmNode.classList.add('card');
   $('peRest').replaceChildren(
     h('p', { class: 'hint layout-hint', style: { margin: '6px 0 14px' } }, t('s.js.layoutHint')),
     h('div', { class: 'ed-cols' },
       h('div', { class: 'card', id: 'inspector' }),
+      lhmNode,
       h('div', { class: 'card' }, h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h3', { style: { margin: 0 } }, t('s.js.addWidget')),
         h('input', { type: 'search', id: 'palSearch', placeholder: t('s.js.searchWidgets', { n: catalog.widgets.length }), value: palQuery, style: { width: '210px' },
           oninput: (e) => { palQuery = e.target.value; renderPalette(); } })), h('div', { class: 'palette', id: 'palette' }))))
@@ -1614,7 +1860,7 @@ function renderPageEditor() {
 // ---------------------------------------------------------------- live preview
 // The real panel (served by the agent at /panel/) in an iframe, fed the unsaved settings, so you see live data in the
 // layout you are editing. The iframe is created once and only hidden, so it does not reload while you edit.
-let stageMode = 'layout', previewFrame = null, previewReady = false, previewTimer = 0;
+let stageMode = 'layout', previewFrame = null, previewReady = false, previewTimer = 0, previewPick = null;
 try { stageMode = localStorage.getItem('pb-stage') === 'live' ? 'live' : 'layout'; } catch (_) {}
 
 function setStage(mode) {
@@ -1632,17 +1878,51 @@ function setStage(mode) {
     previewFrame = h('iframe', { src: '../panel/?preview=1' });
     updateStageText();
     $('previewBox').appendChild(previewFrame);
+    previewPick = h('div', { class: 'pickbox', hidden: true });
+    $('previewBox').appendChild(previewPick);
+    previewFrame.addEventListener('load', hookPreviewPicker);
     applyEditorScreen();
     new ResizeObserver(fitPreview).observe($('previewBox'));
     fitPreview();
   }
-  if (live) queuePreview();
+  if (live) { queuePreview(); setTimeout(updatePreviewPick, 700); } else if (previewPick) previewPick.hidden = true;
+}
+
+// Live preview: clicking a widget in the real panel selects it for editing (the click still reaches the widget, so
+// taps and swipes keep working). The panel marks each widget with data-wi, its index on the page.
+function hookPreviewPicker() {
+  const doc = previewFrame?.contentDocument;
+  if (!doc) return;
+  doc.addEventListener('click', (e) => {
+    const box = e.target.closest?.('.w[data-wi]');
+    const i = box ? Number(box.dataset.wi) : -1;
+    const p = curPage();
+    if (i < 0 || !p?.widgets[i] || i === selWidget) return;
+    selWidget = i;
+    renderCanvas();
+    renderInspector();
+    updatePreviewPick();
+  }, true);
+}
+/** Outlines the selected widget over the live preview (measured inside the panel, scaled to the preview). */
+function updatePreviewPick() {
+  if (!previewPick) return;
+  previewPick.hidden = true;
+  const doc = previewFrame?.contentDocument, p = curPage();
+  if (stageMode !== 'live' || !doc || !p || selWidget < 0) return;
+  const sec = (p.id && doc.querySelector(`section.page[data-id="${CSS.escape(p.id)}"]`)) || doc.querySelectorAll('#pager > .page')[selPage];
+  const box = sec?.querySelector(`.w[data-wi="${selWidget}"]`);
+  if (!box || !previewFrame.offsetWidth) return;
+  const r = box.getBoundingClientRect(), k = previewFrame.getBoundingClientRect().width / previewFrame.offsetWidth;
+  const pr = previewFrame.parentElement.getBoundingClientRect(), fr = previewFrame.getBoundingClientRect();
+  Object.assign(previewPick.style, { left: (fr.left - pr.left + r.left * k) + 'px', top: (fr.top - pr.top + r.top * k) + 'px', width: r.width * k + 'px', height: r.height * k + 'px' });
+  previewPick.hidden = false;
 }
 
 function updateStageText() {
   const translate = window.PhoneBoxI18n.tc;
   $('stageHint').textContent = stageMode === 'live'
-    ? translate('The real panel with your unsaved changes and live data: tap and swipe it like the phone. Switch back to Layout to move widgets.')
+    ? translate('The real panel with your unsaved changes and live data: tap and swipe it like the phone, and click a widget to select it and edit its options. Switch back to Layout to move or resize widgets.')
     : '';
   if (previewFrame) previewFrame.title = translate('Live preview of the panel');
 }
@@ -1654,7 +1934,7 @@ function sendPreview() {
   // here, so the darkening and blur being edited can be seen on it
   config.wallpaperRev = wallpaperShown;
   if (previewFrame && previewReady && stageMode === 'live')
-    previewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: selPage }, location.origin);
+    { previewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: selPage }, location.origin); setTimeout(updatePreviewPick, 500); }
   if (appearancePreviewFrame && appearancePreviewReady)
     appearancePreviewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: Number($('appearancePreviewPage')?.value || 0) }, location.origin);
 }
@@ -1725,7 +2005,10 @@ function renderCanvas() {
     const d = widgetDef(w.type);
     const el = h('div', { class: 'wb' + (i === selWidget ? ' sel' : ''), title: d.name, 'data-i': String(i) },
       h('div', { class: 'wb-in' }, h('span', { class: 'wb-ico' }, rich(d.icon)), h('b', {}, d.name), h('small', {}, widgetSummary(w))),
-      h('span', { class: 'rz', title: 'Resize' }));
+      h('span', { class: 'rz', title: 'Resize' }),
+      h('button', { type: 'button', class: 'wb-x', title: t('s.js.remove'), 'aria-label': t('s.js.remove') + ' ' + d.name,
+        onpointerdown: (e) => e.stopPropagation(),
+        onclick: (e) => { e.stopPropagation(); p.widgets.splice(i, 1); selWidget = -1; renderCanvas(); renderInspector(); changed(); } }, '×'));
     el.style.gridArea = `${w.y + 1} / ${w.x + 1} / span ${hh} / span ${ww}`;
     el.addEventListener('pointerdown', (e) => startDrag(e, w, i, e.target.classList.contains('rz') ? 'resize' : 'move'));
 
@@ -1832,9 +2115,29 @@ function addWidget(d) {
   $('pageTabs').querySelectorAll('.pt-n')[selPage].textContent = p.widgets.length;
 }
 
+// Widgets that have a card in General get a button in the side panel that opens that card right there (the card is moved
+// back to General when it is closed or another widget is selected, so its inputs keep their bindings).
+const WIDGET_SETTINGS = { discord: { id: 'discordCard', label: 'Discord settings' } };
+const settingsHome = {}, settingsOpen = {};
+function widgetSettingsCard(type) {
+  for (const k of Object.keys(WIDGET_SETTINGS)) {
+    const c = $(WIDGET_SETTINGS[k].id);
+    if (!c) continue;
+    settingsHome[k] ??= { parent: c.parentElement, next: c.nextElementSibling };
+    if (c.parentElement !== settingsHome[k].parent) settingsHome[k].parent.insertBefore(c, settingsHome[k].next);
+  }
+  const cfgW = WIDGET_SETTINGS[type], card = cfgW && $(cfgW.id);
+  if (!card) return [];
+  const slot = h('div', { style: { marginTop: '10px' } });
+  if (settingsOpen[type]) slot.append(card);
+  return [h('button', { class: 'btn sm', style: { margin: '2px 0 10px' }, onclick: () => { settingsOpen[type] = !settingsOpen[type]; renderInspector(); } },
+    (settingsOpen[type] ? '✕ ' : '⚙ ') + cfgW.label), slot];
+}
+
 function renderInspector() {
   const box = $('inspector'), p = curPage();
   if (!box) return;
+  widgetSettingsCard(null);
   const w = p?.widgets[selWidget];
   if (!w) { box.replaceChildren(h('h3', {}, t('s.js.widget')), h('p', { class: 'hint', style: { margin: 0 } }, t('s.js.clickWidget'))); return; }
   const d = widgetDef(w.type);
@@ -1859,6 +2162,7 @@ function renderInspector() {
         h('button', { class: 'btn sm danger', onclick: () => { p.widgets.splice(selWidget, 1); selWidget = -1; renderCanvas(); renderInspector(); changed(); } }, t('s.js.remove')))),
     h('p', { class: 'hint', style: { margin: '0 0 12px' } }, d.desc),
     ...d.options.filter((o) => optionShown(w, d, o)).flatMap((o) => [...(o.section ? [h('h4', { class: 'opt-section' }, o.section)] : []), optionField(w, o)]),
+    ...widgetSettingsCard(d.type),
     appearanceEditor(w, () => [cfg.display?.appearance, p.appearance], t('s.js.widgetAppearance'), true),
     h('div', { class: 'row', style: { gap: '8px' } }, num('x', t('s.js.col'), 0, gridCols() - 1), num('y', t('s.js.row'), 0, gridRows() - 1),
       num('w', t('s.js.width'), d.minW, gridCols()), num('h', t('s.js.height'), d.minH, gridRows())));
@@ -3231,6 +3535,23 @@ function dragSort(el, arr, done) {
   });
 }
 
+// An in-page confirmation. The browser's own confirm() is silently suppressed in some embedded browsers and for pages
+// that have shown many dialogs, which made Delete buttons do nothing; this one always shows.
+function confirmBox(message, okLabel) {
+  return new Promise((resolve) => {
+    const done = (v) => { wrap.remove(); resolve(v); };
+    const ok = h('button', { class: 'btn danger', type: 'button', onclick: () => done(true) }, okLabel || 'OK');
+    const wrap = h('div', { class: 'appp-back', onclick: (e) => { if (e.target === wrap) done(false); },
+      onkeydown: (e) => { if (e.key === 'Escape') done(false); } },
+      h('div', { class: 'appp', role: 'alertdialog', 'aria-modal': 'true', style: { width: 'min(400px, 100%)' } },
+        h('p', { style: { margin: '0 0 14px', whiteSpace: 'pre-line' } }, message),
+        h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } },
+          h('button', { class: 'btn', type: 'button', onclick: () => done(false) }, tc('Cancel')), ok)));
+    document.body.append(wrap);
+    ok.focus();
+  });
+}
+
 // ---------------------------------------------------------------- shortcuts
 function renderDeck() {
   const deck = $('deck');
@@ -3245,7 +3566,48 @@ function renderDeck() {
     deck.append(k);
   });
   deck.append(h('div', { class: 'key add', onclick: addShortcut }, h('span', { class: 'ki' }, icon('plus')), h('span', { class: 'kl' }, t('s.k.newShortcut'))));
+  if (osName === 'windows') deck.append(h('div', { class: 'key add', onclick: openAppPicker }, h('span', { class: 'ki' }, '📱'), h('span', { class: 'kl' }, tc('Add an app'))));
   renderEditor();
+}
+
+// "Add an app": pick from the Start menu's apps; the new key opens it, and (optionally) minimizes it on the next tap.
+async function openAppPicker() {
+  let data;
+  try { data = await (await fetch('/api/installed-apps')).json(); } catch (_) { toast(tc('Could not read the installed apps'), true); return; }
+  if (!data.supported || !data.apps?.length) { toast(tc('No installed apps found'), true); return; }
+  const shut = () => wrap.remove();
+  const minimize = h('input', { type: 'checkbox', checked: !!data.script });
+  const list = h('div', { class: 'appp-list' });
+  const q = h('input', { type: 'search', placeholder: tc('Search apps…'), 'aria-label': tc('Search apps'), autocomplete: 'off', spellcheck: 'false', oninput: draw });
+  function pick(a) {
+    const target = /^[A-Za-z]:\\|\.exe$/i.test(a.id) ? a.id : 'shell:AppsFolder\\' + a.id;
+    const s = { id: '', label: a.name, icon: '📱', color: '#6366f1', toggle: false };
+    if (minimize.checked && data.script) {
+      s.cmd = 'conhost.exe';
+      s.args = `--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${data.script}" -Name "${a.name.replace(/"/g, '')}" -Launch "${target}"`;
+    } else s.cmd = target;
+    cfg.shortcuts.push(s);
+    selKey = cfg.shortcuts.length - 1;
+    shut(); renderDeck(); changed();
+    toast(tc('Added. Save, then open the key to give it its icon.'));
+  }
+  function draw() {
+    const f = q.value.trim().toLowerCase();
+    const apps = data.apps.filter((a) => !f || a.name.toLowerCase().includes(f)).slice(0, 80);
+    list.replaceChildren(...(apps.length ? apps.map((a) => h('button', { type: 'button', class: 'appp-item', onclick: () => pick(a) }, a.name))
+      : [h('div', { class: 'hint', style: { padding: '10px' } }, tc('No app matches.'))]));
+  }
+  const wrap = h('div', { class: 'appp-back', onclick: (e) => { if (e.target === wrap) shut(); } },
+    h('div', { class: 'appp', role: 'dialog', 'aria-modal': 'true', 'aria-label': tc('Add an app') },
+      h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } },
+        h('h3', { style: { margin: 0 } }, tc('Add an app')), h('button', { class: 'btn sm', type: 'button', onclick: shut }, tc('Close'))),
+      q,
+      h('label', { class: 'check', style: { margin: '10px 0' } }, minimize, h('span', {}, tc('Tap again to minimize it'))),
+      list));
+  draw();
+  document.body.append(wrap);
+  q.focus();
+  wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
 }
 
 function addShortcut() {
@@ -3453,9 +3815,9 @@ function moveKey(d) {
   [cfg.shortcuts[selKey], cfg.shortcuts[j]] = [cfg.shortcuts[j], cfg.shortcuts[selKey]];
   selKey = j; renderDeck(); changed();
 }
-function delKey() {
+async function delKey() {
   const s = cfg.shortcuts[selKey];
-  if (!confirm(`Delete "${s.label}"?`)) return;
+  if (!(await confirmBox(`Delete "${s.label}"?`, t('s.r.del')))) return;
   cfg.shortcuts.splice(selKey, 1);
   // a key that cycles through the deleted one no longer lists it (the select would otherwise show another key for it)
   for (const o of cfg.shortcuts) if (Array.isArray(o.cycle)) o.cycle = o.cycle.filter((id) => id !== s.id);
@@ -3961,7 +4323,20 @@ function bindLanguage() {
   if ($('displayLangSel')) $('displayLangSel').onchange = (e) => onPick(e.target.value);
 }
 
+/** The "Swipe down / up opens" lists: nothing, or one of the pages (saved pages only: a new page has no id yet). */
+function fillPagePicks() {
+  document.querySelectorAll('select.page-pick').forEach((el) => {
+    const cur = getPath(cfg, el.dataset.bind) || '';
+    const opts = cfg.pages.filter((p) => p.id).map((p) => h('option', { value: p.id }, plain(`${p.icon || ''} ${p.title}`)));
+    if (cur && !cfg.pages.some((p) => p.id === cur)) opts.push(h('option', { value: cur }, `${cur} (missing)`));
+    el.replaceChildren(h('option', { value: '' }, 'Nothing'), ...opts);
+    el.value = cur;
+    el.onfocus ??= fillPagePicks;
+  });
+}
+
 function bindForm() {
+  fillPagePicks();
   renderAppearanceSettings();
   renderControlSettings();
   bindLanguage();
@@ -4342,7 +4717,7 @@ $('whNotify').onclick = whTry(() => postJson('/api/notify', { title: 'PhoneBox',
 $('whPush').onclick = whTry(() => postJson('/api/push/demo', { value: Math.round(Math.random() * 100), unit: '%', sub: tc('sent ') + new Date().toLocaleTimeString() }), 'Pushed "demo"');
 $('whRefresh').onclick = whTry(() => postJson('/api/refresh'), 'The panel refreshes');
 $('whReload').onclick = whTry(() => postJson('/api/refresh?reload=1'), 'The panel reloads');
-$('whClear').onclick = async () => { if (!confirm(t('s.js.deletePushed'))) return; await fetch('/api/push', { method: 'DELETE' }); loadPushed(); };
+$('whClear').onclick = async () => { if (!(await confirmBox(t('s.js.deletePushed'), t('s.r.del')))) return; await fetch('/api/push', { method: 'DELETE' }); loadPushed(); };
 setInterval(loadPushed, 4000);
 $('citySearch').onkeydown = (e) => { if (e.key === 'Enter') searchCity(); };
 $('applyJson').onclick = () => {
@@ -4387,6 +4762,101 @@ function route() {
   fitLeads();
 }
 window.addEventListener('hashchange', route);
+// the top bar wraps onto two lines in a narrow window; the tab row below it sticks under its real height
+if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--hdr-h', $('hdr').offsetHeight + 'px')).observe($('hdr'));
+
+// General: group its cards under four tabs. A card is placed by its id or its heading's i18n key; anything unknown
+// stays with the last group so a new card is never hidden. Search jumps switch to the tab that holds the setting.
+const GENERAL_GROUPS = [
+  ['look', 'Look & behaviour', 'Theme, display, night mode, page switching', ['appearanceSettings', 's.night.title', 's.display.title', 's.oled.title', 's.pageSwitch.title', 's.kiosk.title']],
+  ['services', 'Connected services', 'Weather, calendars, Discord, Steam, cameras…', ['controlSettings', 's.weather.title', 's.ping.title', 's.stocks.title', 's.calendars.title', 's.photos.title', 's.feeds.title', 's.camera.title', 's.console.title', 's.ha.title', 's.discord.title', 's.steam.title', 's.obs.title', 'phoneMicCard']],
+  ['ai', 'AI coding tools', 'Claude, Cursor, quotas, permission prompts', ['s.cursor.title', 's.antigravity.title', 'bridgeCard', 's.approvals.title', 's.quotas.title']],
+  ['phone', 'Phone & computer', 'Connection, Wi-Fi, battery, updates', ['s.conn.title', 's.phones.title', 's.wifi.title', 's.battery.title', 's.updates.title']],
+];
+function setupGeneralTabs() {
+  const sec = $('general');
+  const groupOf = (card) => {
+    const key = card.id || card.querySelector('h3')?.getAttribute('data-i18n') || '';
+    return GENERAL_GROUPS.find((g) => g[3].includes(key))?.[0] || (card.matches('p.lead') ? 'services' : GENERAL_GROUPS[GENERAL_GROUPS.length - 1][0]);
+  };
+  const items = [...sec.children].filter((e) => e.matches('.card, p.lead'));
+  items.forEach((e) => { e.dataset.g = groupOf(e); });
+  let cur = 'look';
+  try { cur = localStorage.getItem('pbGeneralTab') || cur; } catch (_) {}
+  if (!GENERAL_GROUPS.some((g) => g[0] === cur)) cur = 'look';
+  const bar = h('div', { class: 'gtabs', role: 'tablist' });
+  const show = (id, remember = true) => {
+    cur = id;
+    items.forEach((e) => e.classList.toggle('g-off', e.dataset.g !== id));
+    [...bar.children].forEach((b) => { const on = b.dataset.g === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    if (remember) try { localStorage.setItem('pbGeneralTab', id); } catch (_) {}
+    fitLeads();
+  };
+  GENERAL_GROUPS.forEach(([id, name, sub]) => bar.append(h('button', { type: 'button', role: 'tab', 'data-g': id, onclick: () => show(id) }, h('b', {}, name), h('small', {}, sub))));
+  sec.querySelector('h2').after(bar);
+  show(cur, false);
+  window.showGeneralTabFor = (el) => { const card = el?.closest?.('#general > .card, #general > p.lead'); if (card?.dataset.g && card.dataset.g !== cur) show(card.dataset.g); };
+}
+setupGeneralTabs();
+
+// Search every setting by its label or heading; picking one opens its section, scrolls to it and flashes it.
+(() => {
+  const box = $('ssearch'), out = $('ssearchOut');
+  const NAMES = { pages: 'Pages', shortcuts: 'Shortcuts', rules: 'Rules', webhooks: 'Webhooks', general: 'General', advanced: 'Advanced' };
+  const norm = (s) => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const close = () => { out.hidden = true; out.replaceChildren(); };
+  function find(q) {
+    const seen = new Set(), hits = [];
+    document.querySelectorAll('main section').forEach((sec) => {
+      sec.querySelectorAll('h2, h3, h4, label, legend, .check, .switch, .lead, .hint, button.btn').forEach((el) => {
+        const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!text || text.length > 140 || !norm(text).includes(q)) return;
+        const key = sec.id + '|' + norm(text);
+        if (seen.has(key)) return;
+        seen.add(key);
+        hits.push({ sec: sec.id, text, el, rank: norm(text).startsWith(q) ? 0 : /^H/.test(el.tagName) ? 1 : 2 });
+      });
+    });
+    return hits.sort((a, b) => a.rank - b.rank).slice(0, 12);
+  }
+  function go(hit) {
+    close(); box.value = '';
+    if ((location.hash || '#pages').slice(1) !== hit.sec) { location.hash = '#' + hit.sec; route(); }
+    if (hit.sec === 'general') window.showGeneralTabFor?.(hit.el);
+    const el = hit.el.isConnected ? hit.el : null;
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('sflash'); void el.offsetWidth; el.classList.add('sflash');
+    setTimeout(() => el.classList.remove('sflash'), 2400);
+  }
+  function show() {
+    const q = norm(box.value);
+    if (q.length < 2) return close();
+    const hits = find(q);
+    out.replaceChildren(...(hits.length
+      ? hits.map((x) => h('button', { type: 'button', onclick: () => go(x) }, h('span', {}, x.text), h('small', {}, NAMES[x.sec] || x.sec)))
+      : [h('div', { class: 'none' }, 'No setting matches “' + box.value.trim() + '”')]));
+    out.hidden = false;
+  }
+  box.addEventListener('input', show);
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { close(); box.blur(); }
+    else if (e.key === 'Enter') { out.querySelector('button')?.click(); }
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.ssearch')) close(); });
+  // Delete / Backspace removes the selected widget in the layout editor (not while typing in a field)
+  document.addEventListener('keydown', (e) => {
+    if ((e.key !== 'Delete' && e.key !== 'Backspace') || e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if ((location.hash || '#pages') !== '#pages' || document.querySelector('.appp-back')) return;
+    const p = curPage();
+    if (!p || selWidget < 0 || !p.widgets[selWidget]) return;
+    e.preventDefault();
+    p.widgets.splice(selWidget, 1); selWidget = -1; renderCanvas(); renderInspector(); changed();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); box.focus(); box.select(); }
+  });
+})();
 route();
 applyLanguageUi(window.PhoneBoxI18n?.getPref() || 'auto');
 fitLeads();

@@ -84,7 +84,7 @@ export const FALLBACK_PAGES = [{
 export const DEFAULT_CFG = {
   weather: { city: 'Tallinn', lat: 59.437, lon: 24.745, unit: 'celsius', model: '' },
   night: { enabled: true, start: '00:30', end: '07:30', brightness: 0.02 },
-  display: { showSeconds: true, idleReturnSec: 90, vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, pageBar: 'dots', pageBarSide: 'bottom' },
+  display: { showSeconds: true, idleReturnSec: 90, vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, pageBar: 'dots', pageBarSide: 'bottom', swipe: 'horizontal', swipeDown: '', swipeUp: '' },
   opencode: { alwaysCountdownSec: 10 },
   pages: FALLBACK_PAGES,
   shortcuts: [],
@@ -1607,9 +1607,71 @@ export function portraitLayout(widgets, cols = 6) {
 // Settings › Display › More rows on a tablet. Off by default, so an arranged tablet keeps its 12 × 6 pages.
 const gridOptions = () => ({ tabletRows: cfg.display?.tabletRows === true });
 
+// ---------------------------------------------------------------- swipe cards
+// The pages a swipe down / up opens (Settings › Display) leave the left / right row and its dots: each is a card of
+// its own that slides in over the row, and the opposite swipe (or Back) puts it away. Only while the pages turn left /
+// right, and not in the settings preview, which shows every page in the row.
+const overlayIds = () => new Set(PREVIEW || cfg.display?.swipe === 'vertical' ? [] : [cfg.display?.swipeDown, cfg.display?.swipeUp].filter(Boolean));
+let overlays = { down: null, up: null }; // { el, pi, id }: pi numbers its widgets after the row's pages
+let overlayOpen = null;                   // 'down' | 'up' | null
+
+function buildOverlays(list, mountPage) {
+  for (const o of Object.values(overlays)) o?.el.remove();
+  overlays = { down: null, up: null };
+  overlayOpen = null;
+  document.body.classList.remove('ov-open');
+  list.forEach((p, k) => {
+    const el = h('div', 'ov-card', mountPage(p, pages.length + k));
+    el.setAttribute('aria-hidden', 'true');
+    el.addEventListener('touchstart', onSwipeStart, { passive: true });
+    el.addEventListener('touchmove', onSwipeMove, { passive: true });
+    el.addEventListener('touchend', onSwipeEnd, { passive: true });
+    el.addEventListener('touchcancel', onSwipeCancel, { passive: true });
+    document.body.appendChild(el);
+    const o = { el, pi: pages.length + k, id: p.id };
+    if (p.id === cfg.display?.swipeDown) overlays.down = o;
+    if (p.id === cfg.display?.swipeUp) overlays.up = o;
+  });
+}
+
+/** Slides in the card a swipe in dir opens; false when there is none. */
+function openOverlay(dir) {
+  const o = overlays[dir];
+  if (!o || overlayOpen) return false;
+  closeSheet(); closeOverview();
+  overlayOpen = dir;
+  o.el.dataset.from = dir;
+  o.el.classList.add('open');
+  o.el.removeAttribute('aria-hidden');
+  document.body.classList.add('ov-open');
+  lastTouch = Date.now();
+  setActive();
+  return true;
+}
+
+/** Puts the open swipe card away (it slides back out the way it came); false when none is open. */
+export function closeOverlay() {
+  if (!overlayOpen) return false;
+  const o = overlays[overlayOpen];
+  overlayOpen = null;
+  o.el.classList.remove('open');
+  o.el.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('ov-open');
+  return true;
+}
+
+/** The swipe card showing page ref (an id or a title), if that page is one. */
+const overlayFor = (ref) => Object.keys(overlays).find((d) => overlays[d] && (overlays[d].id === ref
+  || (cfg.pages || []).find((p) => p.id === overlays[d].id)?.title?.toLowerCase() === String(ref).toLowerCase()));
+
 export function buildLayout() {
   const enabled = (cfg.pages || []).filter((p) => p.enabled !== false && Array.isArray(p.widgets));
-  const next = enabled.length ? enabled : FALLBACK_PAGES;
+  const all = enabled.length ? enabled : FALLBACK_PAGES;
+  const ovIds = overlayIds();
+  // the row keeps at least one page: a panel whose every page is a swipe card shows them in the row instead
+  const rest = all.filter((p) => !ovIds.has(p.id));
+  const next = rest.length ? rest : all;
+  const cards = rest.length ? all.filter((p) => ovIds.has(p.id)) : [];
   const viewport = gridForViewport(window.innerWidth, window.innerHeight, gridOptions());
   const portrait = viewport.portrait;
   const designed = designGrid(window.innerWidth, window.innerHeight, gridOptions());
@@ -1617,7 +1679,7 @@ export function buildLayout() {
   document.documentElement.style.setProperty('--pb-rows', String(designed.rows));
   const h12 = hour12();
   // the active language belongs in the key: the widgets render their texts once, when they are created
-  const key = JSON.stringify([next, cfg.shortcuts, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang()]);
+  const key = JSON.stringify([next, cards, [...ovIds], cfg.shortcuts, cfg.display?.showSeconds, cfg.display?.hour12, h12, cfg.display?.appearance, viewport.cols, viewport.rows, designed.cols, designed.rows, portrait, I18n?.getLang()]);
   if (key === layoutKey) return;
   layoutKey = key;
   lastHour12 = h12;
@@ -1633,7 +1695,7 @@ export function buildLayout() {
     bg.inflight?.abort();
   }
   photoBg.clear();
-  pages.forEach((p, pi) => {
+  const mountPage = (p, pi) => {
     const grid = h('div', 'grid');
     const pageAppearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance);
     // Upright, pack only the widgets this screen's landscape grid shows, so a phone leaves out tablet-only rows
@@ -1649,6 +1711,7 @@ export function buildLayout() {
       const box = h('div', `w w-${w.type}${def.bare ? ' bare' : ' card'}`);
       const appearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance, w.appearance);
       box.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${at.h} / span ${at.w}`;
+      box.dataset.wi = String(p.widgets.indexOf(w)); // the settings page's live preview selects a widget by this
       grid.appendChild(box);
       const ctx = { page: p, w, o: w.options || {}, box, appearance, at, reflow: () => reflowPage(pi) };
       let inst;
@@ -1673,8 +1736,10 @@ export function buildLayout() {
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
-    pager.appendChild(sec);
-  });
+    return sec;
+  };
+  pages.forEach((p, pi) => pager.appendChild(mountPage(p, pi)));
+  buildOverlays(cards, mountPage);
   const idx = Math.max(0, pages.findIndex((p) => p.id === prevId));
   if (pagePaused && (pages.length < 2 || (pausedPageId && pages[idx]?.id !== pausedPageId))) {
     pagePaused = false;
@@ -1686,8 +1751,15 @@ export function buildLayout() {
   requestAnimationFrame(() => setActive(true));
 }
 
-export function activeSet() { return new Set([curPage - 1, curPage, curPage + 1]); }
-export const pageOf = (kind) => mounted.filter((m) => m.pi === curPage && m.def.needs.includes(kind)).length > 0;
+export function activeSet() {
+  const act = new Set([curPage - 1, curPage, curPage + 1]);
+  if (overlayOpen) act.add(overlays[overlayOpen].pi);
+  return act;
+}
+export const pageOf = (kind) => {
+  const shown = overlayOpen ? overlays[overlayOpen].pi : curPage;
+  return mounted.some((m) => m.pi === shown && m.def.needs.includes(kind));
+};
 export const anyNeeds = (kind) => mounted.some((m) => m.def.needs.includes(kind));
 
 export function runUpdate(m, kind, background = false) {
@@ -1947,13 +2019,17 @@ export function updateDots() {
 export let snapTimer = 0;
 /** The width of one page: the pager's, which a docked side page bar makes narrower than the window. */
 const pageWidth = () => pager.clientWidth || window.innerWidth;
+/** Swipe direction from the settings: pages stacked top to bottom and turned with an up / down swipe, or side by side. */
+export const swipeVertical = () => cfg.display?.swipe === 'vertical';
+const pageSize = () => (swipeVertical() ? pager.clientHeight || window.innerHeight : pageWidth());
 export function goPage(i, instant = false) {
   i = Math.max(0, Math.min(pages.length - 1, i));
+  closeOverlay(); // any page switch (a rule, the idle return, the dots) puts a swipe card away
   if (curPage >= 0 && i !== curPage && pagePaused) setPagePaused(false, { feedback: false, resume: false });
-  if (!instant) { pager.scrollTo({ left: i * pageWidth(), behavior: 'smooth' }); return; }
+  if (!instant) { pager.scrollTo(swipeVertical() ? { top: i * pageSize(), behavior: 'smooth' } : { left: i * pageSize(), behavior: 'smooth' }); return; }
   // scroll-snap-stop: always would stop a programmatic jump at the next page, so snapping is paused for the jump.
   pager.style.scrollSnapType = 'none';
-  pager.scrollLeft = i * pageWidth();
+  if (swipeVertical()) pager.scrollTop = i * pageSize(); else pager.scrollLeft = i * pageSize();
   onScroll();
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => (pager.style.scrollSnapType = ''), 120);
@@ -1961,7 +2037,12 @@ export function goPage(i, instant = false) {
 
 export function gotoPageRef(ref) {
   const n = resolvePage(ref);
-  if (n < 0) return -1;
+  if (n < 0) {
+    // a page that is a swipe card: slide it in over the page that shows
+    const dir = overlayFor(ref);
+    if (dir && (overlayOpen === dir || (closeOverlay(), openOverlay(dir)))) return curPage;
+    return -1;
+  }
   lastTouch = Date.now();
   goPage(n, Math.abs(n - curPage) > 1);
   return n;
@@ -2093,7 +2174,7 @@ function perform(req) {
     if (h && curPage === h.page && h.from !== h.page) softGo(h.from);
   } else {
     ruleHold = null;
-    closeSheet(); closeOverview();
+    closeSheet(); closeOverview(); closeOverlay();
     softGo(homeIndex());
   }
   if (req.kind !== 'home') lastAutoSwitch = Date.now();
@@ -2235,7 +2316,7 @@ export function flashTitle() {
 }
 
 export function onScroll() {
-  const p = Math.round(pager.scrollLeft / pageWidth());
+  const p = Math.round((swipeVertical() ? pager.scrollTop : pager.scrollLeft) / pageSize());
   if (p === curPage) return;
   const prev = curPage;
   curPage = p;
@@ -2324,14 +2405,16 @@ export function applyPageBar() {
   const mode = pageBarMode(), side = pageBarSide();
   const docked = mode === 'bar' && pages.length > 1;
   const shown = docked || (mode === 'auto' && pageBarOpen);
-  const key = `${mode}|${side}|${docked}|${shown}`;
+  const vert = swipeVertical();
+  const key = `${mode}|${side}|${docked}|${shown}|${vert}`;
   if (key === pageBarKey) return;
-  const [wasMode, wasSide, wasDocked] = pageBarKey.split('|');
-  const reflow = (wasDocked === 'true') !== docked || (docked && (wasMode !== mode || wasSide !== side));
+  const [wasMode, wasSide, wasDocked, , wasVert] = pageBarKey.split('|');
+  const reflow = (wasDocked === 'true') !== docked || (docked && (wasMode !== mode || wasSide !== side)) || (wasVert !== undefined && (wasVert === 'true') !== vert);
   pageBarKey = key;
   const b = document.body.classList;
   b.toggle('pagebar-docked', docked);
   b.toggle('dots-hidden', mode === 'hidden'); // swipes, the volume keys and a long press on an empty spot still work (#475)
+  b.toggle('swipe-v', vert);
   b.toggle('pagebar-left', side === 'left');
   b.toggle('pagebar-right', side === 'right');
   $('dots').classList.toggle('pagebar', shown);
@@ -2471,6 +2554,28 @@ let swipeStartPage = 0;
 let swipeStartTime = 0;
 let swipeTracking = false;
 let swipeLastX = 0, swipeLastY = 0;
+let swipeCross = false; // the touch may also be an up / down swipe that opens or puts away a swipe card
+
+/** The element a swipe check walks up to: the pager, or the swipe card the touch began on. */
+const swipeRoot = (n) => n === pager || n.classList?.contains('ov-card');
+
+/** Whether an up / down swipe that starts on el at y may open or close a swipe card: not at the screen's top or
+ *  bottom edge (the system's own gestures), and not on anything that scrolls up and down itself (a list, the lyrics). */
+function swipeCrossAllowed(el, y) {
+  if (swipeVertical() || (!overlays.down && !overlays.up)) return false;
+  if (y < 24 || y > window.innerHeight - 24) return false;
+  for (let n = el; n && !swipeRoot(n); n = n.parentElement) {
+    const oy = getComputedStyle(n).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return false;
+  }
+  return true;
+}
+
+/** An up / down swipe: the opposite swipe puts the open card away; otherwise the card for this direction slides in. */
+function crossSwipe(dir) {
+  if (overlayOpen) { if (overlayOpen !== dir && closeOverlay()) haptic(); return; }
+  if (openOverlay(dir)) haptic();
+}
 
 /**
  * Whether a sideways swipe that starts on el turns the page, as the browser decides it from touch-action: the wrap at
@@ -2478,16 +2583,18 @@ let swipeLastX = 0, swipeLastY = 0;
  * slider or anything else that keeps sideways moves for itself does not (#487).
  */
 function swipeTurnsPage(el) {
-  for (let n = el; n && n !== pager; n = n.parentElement) {
+  for (let n = el; n && !swipeRoot(n); n = n.parentElement) {
     const ta = getComputedStyle(n).touchAction;
-    if (ta !== 'auto' && ta !== 'manipulation' && !/pan-(x|left|right)/.test(ta)) return false;
+    if (ta !== 'auto' && ta !== 'manipulation' && !(swipeVertical() ? /pan-(y|up|down)/ : /pan-(x|left|right)/).test(ta)) return false;
   }
   return true;
 }
 
-pager.addEventListener('touchstart', (e) => {
+// The pager and every swipe card listen with the same handlers (function declarations: buildLayout adds them to the
+// cards before this part of the module has run).
+function onSwipeStart(e) {
   swipeTracking = false;
-  if (e.touches.length !== 1 || pages.length < 2) return;
+  if (e.touches.length !== 1 || (pages.length < 2 && !overlays.down && !overlays.up)) return;
   // Dragging a slider, the volume bar, a list or the station carousel must never flip (or wrap) the page.
   if (volDragging || e.target.closest?.('input, textarea, select, [contenteditable], .s-list, .vb, .bar, .radio-carousel-track, .ac-dial')
     || !swipeTurnsPage(e.target)) return;
@@ -2496,50 +2603,61 @@ pager.addEventListener('touchstart', (e) => {
   swipeStartPage = curPage;
   swipeStartTime = Date.now();
   swipeLastX = swipeStartX; swipeLastY = swipeStartY;
+  swipeCross = swipeCrossAllowed(e.target, swipeStartY);
   swipeTracking = true;
-}, { passive: true });
+}
 
 // the last place the finger was seen, for a swipe whose end comes as a touchcancel (#651)
-pager.addEventListener('touchmove', (e) => {
+function onSwipeMove(e) {
   if (!swipeTracking || e.touches.length !== 1) return;
   swipeLastX = e.touches[0].clientX; swipeLastY = e.touches[0].clientY;
-}, { passive: true });
+}
 
-/** Wraps to the other end when a quick sideways swipe that began on the first or last page ended at (x, y). */
+/** Wraps to the other end when a quick sideways swipe that began on the first or last page ended at (x, y); a quick
+ *  up / down swipe opens or puts away a swipe card. */
 function finishSwipe(x, y) {
   swipeTracking = false;
-  if (pages.length < 2) return;
   const dx = x - swipeStartX;
   const dy = y - swipeStartY;
   const dt = Date.now() - swipeStartTime;
 
-  if (dt < 700 && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-    if (dx < 0 && swipeStartPage === pages.length - 1 && curPage === pages.length - 1) {
+  // along the swipe axis: left / right, or up / down when the pages are stacked vertically
+  const [along, across] = swipeVertical() ? [dy, dx] : [dx, dy];
+  if (dt < 700 && Math.abs(along) >= 40 && Math.abs(along) > Math.abs(across) * 1.3) {
+    if (pages.length < 2 || overlayOpen) return; // a card over the row: the pages behind it stay put
+    if (along < 0 && swipeStartPage === pages.length - 1 && curPage === pages.length - 1) {
       haptic();
       goPage(0, true);
-    } else if (dx > 0 && swipeStartPage === 0 && curPage === 0) {
+    } else if (along > 0 && swipeStartPage === 0 && curPage === 0) {
       haptic();
       goPage(pages.length - 1, true);
     }
+  } else if (swipeCross && dt < 700 && Math.abs(across) >= 60 && Math.abs(across) > Math.abs(along) * 1.5) {
+    crossSwipe(across > 0 ? 'down' : 'up');
   }
 }
 
-pager.addEventListener('touchend', (e) => {
+function onSwipeEnd(e) {
   if (!swipeTracking || !e.changedTouches || e.changedTouches.length !== 1) { swipeTracking = false; return; }
   finishSwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-}, { passive: true });
+}
 
 // Some WebViews (a Galaxy M52 on Android 13, #651) hand a swipe at the first or last page to their own overscroll and
 // end it with a touchcancel instead of a touchend: the swipe is judged by where the finger was last seen.
 // A touch that began at the screen's very edge is left alone: Android's back gesture ends with a touchcancel too.
-pager.addEventListener('touchcancel', (e) => {
+function onSwipeCancel(e) {
   if (!swipeTracking) return;
-  if (swipeStartX < 24 || swipeStartX > window.innerWidth - 24) { swipeTracking = false; return; }
+  if (swipeVertical() ? swipeStartY < 24 || swipeStartY > window.innerHeight - 24 : swipeStartX < 24 || swipeStartX > window.innerWidth - 24) { swipeTracking = false; return; }
   // the cancelled touch's own last position when the event has it, else the last move seen
   const t = e.changedTouches?.length === 1 ? e.changedTouches[0] : null;
   if (t && Number.isFinite(t.clientX) && Number.isFinite(t.clientY)) finishSwipe(t.clientX, t.clientY);
   else finishSwipe(swipeLastX, swipeLastY);
-}, { passive: true });
+}
+
+pager.addEventListener('touchstart', onSwipeStart, { passive: true });
+pager.addEventListener('touchmove', onSwipeMove, { passive: true });
+pager.addEventListener('touchend', onSwipeEnd, { passive: true });
+pager.addEventListener('touchcancel', onSwipeCancel, { passive: true });
 
 /** Called by the Android shell (volume keys) and by arrow keys in a desktop browser. */
 window.onAndroidKey = (k) => {
@@ -2569,6 +2687,7 @@ window.onAndroidBack = () => {
   const noteEdit = document.querySelector('.note-edit');
   if (noteEdit) { noteEdit.remove(); return; }
   if (closeSessionDetails()) return;
+  if (!sheet && closeOverlay()) return;
   if (!$('overview').hidden) closeOverview();
   else if (sheet) closeSheet();
   else if (curPage !== homeIndex()) goPage(homeIndex(), true);
@@ -2725,7 +2844,7 @@ export function tick() {
   if (darkSince && Date.now() - darkSince > 30_000) darkRoom = true;
   reconcileUnreachableNight(now);
   if (!PREVIEW && idleDue() && !navQueue.some((r) => r.kind === 'home')) {
-    if (curPage === homeIndex()) { closeSheet(); closeOverview(); lastNav = Date.now(); } // only a sheet to close
+    if (curPage === homeIndex()) { closeSheet(); closeOverview(); closeOverlay(); lastNav = Date.now(); } // only a sheet or a swipe card to close
     else { navQueue.push({ kind: 'home', at: Date.now(), priority: -1 }); pump(); }
   }
   applyBurnIn();

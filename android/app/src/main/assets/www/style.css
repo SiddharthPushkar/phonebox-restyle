@@ -94,7 +94,22 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   overscroll-behavior-x: none;
 }
 #pager::-webkit-scrollbar { display: none; }
+/* Settings › Swipe direction › Up / down: the pages stack top to bottom and snap vertically */
+body.swipe-v #pager { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-x: contain; overscroll-behavior-y: none; }
+body.swipe-v #pager > .page { flex: 0 0 100% !important; width: 100%; height: 100% !important; }
 #pager { transition: opacity .32s ease, filter .32s ease; }
+/* swipe cards (Settings › Display › Swipe down / up opens): a page of its own that slides in over the row from the
+   top (swipe down) or the bottom (swipe up), and back out the same way */
+.ov-card {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 11;
+  background: var(--bg, #000); transform: translateY(-100%); visibility: hidden;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .32s;
+}
+.ov-card[data-from="up"] { transform: translateY(100%); }
+.ov-card.open { transform: none; visibility: visible; transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.ov-card > .page { width: 100vw; }
+body.ov-open #dots { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .ov-card, .ov-card.open { transition: none; } }
 #pager.fade { opacity: 0; filter: blur(8px); }
 .page {
   flex: 0 0 100vw;

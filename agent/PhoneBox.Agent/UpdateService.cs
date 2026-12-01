@@ -100,6 +100,8 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
         CleanupOldFiles();
         if (RunningInBundle) CleanupBundleLeftovers(BundleDir(AppContext.BaseDirectory)!);
         if (RunningInstalled) RemoveFrameworkDependentLeftovers(InstallDir, SingleFile);
+        // restyle build: never contact GitHub for updates
+        if (true) return;
         await Task.Delay(TimeSpan.FromSeconds(20), ct);
         var nextCheck = DateTime.MinValue;
         while (!ct.IsCancellationRequested)
@@ -125,6 +127,9 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
     /// <summary>The check itself; the caller holds <see cref="_gate"/> (it is not reentrant).</summary>
     private async Task CheckCoreAsync(CancellationToken ct)
     {
+        _error = "Update checks are disabled in this build.";
+        _state = "idle";
+        if (true) return;
         try
         {
             _state = "checking";

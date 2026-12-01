@@ -1,0 +1,137 @@
+/* Restyle layer: flat, calm surfaces with large light numerals and tonal shortcut tiles.
+   Loaded after style.css / controls.css / appearance.css. It only overrides looks, never layout coordinates, and keeps
+   the theme variables, so Settings › Display themes and Appearance overrides still apply on top of it. */
+
+:root {
+  --bg: #08090b;
+  --card: #131518;
+  --card-hi: #1a1d21;
+  --line: rgba(255, 255, 255, 0.06);
+  --text: #f2f4f7;
+  --muted: #8b919a;
+  --dim: #5d636c;
+  --r-card: clamp(14px, 8cqmin, 24px);
+}
+
+/* the album-art glow stays, but as a hint rather than a wash */
+body::before { opacity: .45; }
+
+/* ---------- widget surfaces ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: none;
+}
+/* widgets whose children are the surfaces stay transparent, as in style.css */
+.card:is(.w-shortcuts, .w-quotas, .w-processes) { background: none; border: 0; }
+
+/* titles: sentence-weight labels with a colour dot instead of shouted caps */
+.w-title {
+  font-size: 12.5px;
+  letter-spacing: .01em;
+  text-transform: none;
+  font-weight: 600;
+  color: var(--muted);
+  align-items: center;
+}
+.w-title::before {
+  content: "";
+  flex: none;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--c, var(--accent, #2dd4bf));
+}
+.w-sub { color: var(--dim); }
+
+/* ---------- stats: big light numerals ---------- */
+/* label top-left, the sub line (temp · power) top-right, the big value bottom-left */
+.w-stat { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 8px; box-sizing: border-box; }
+.w-stat .t-label { grid-column: 1; grid-row: 1; }
+.w-stat .t-sub { grid-column: 2; grid-row: 1; text-align: end; }
+.w-stat .t-val { grid-column: 1 / -1; grid-row: 2; align-self: end; justify-self: start; margin-top: 0; }
+.w-stat canvas { opacity: .32; height: 46%; }
+.w-stat .t-val, .w-stat .t-sub { text-shadow: none; }
+.t-label { font-size: clamp(10px, 12cqh, 12px); letter-spacing: .08em; font-weight: 600; }
+.t-val b { font-size: clamp(18px, 38cqh, 54px); font-weight: 300; letter-spacing: -0.035em; }
+.t-val small { font-size: clamp(10px, 13cqh, 15px); font-weight: 500; margin-left: 3px; }
+.t-sub { font-size: clamp(10px, 12cqh, 12.5px); }
+
+/* ---------- clock ---------- */
+.clock { font-weight: 200; letter-spacing: -0.04em; }
+.status { letter-spacing: 0; }
+
+/* ---------- media ---------- */
+.m-title { letter-spacing: -0.01em; }
+.ic.play { box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+
+/* ---------- shortcut tiles ---------- */
+.deck-grid { gap: 10px; }
+.key {
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: transform .12s ease, background .2s ease, border-color .2s ease;
+}
+.key:active { transform: scale(.96); filter: none; background: var(--card-hi); }
+
+/* Standard tiles (sized-icon and cover keys keep their own layout). --kh is one key's height: the whole widget for a
+   Big button, a share of the grid for the shortcut grid (basic.js sets --rows). A small tile shows a round icon badge
+   beside its label; a roomy one (basic.js: .deck-roomy) puts the badge top-left and the label bottom-left. */
+.deck-grid { --kh: calc((100cqh - (var(--rows, 1) - 1) * 10px) / var(--rows, 1)); }
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 12px;
+}
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon {
+  flex: none;
+  display: grid; place-items: center;
+  width: clamp(20px, calc(var(--kh, 100cqh) * .64), 40px); aspect-ratio: 1; height: auto;
+  border-radius: 50%;
+  font-size: clamp(11px, calc(var(--kh, 100cqh) * .32), 20px);
+  background: color-mix(in srgb, var(--k) 20%, transparent);
+  color: color-mix(in srgb, var(--k) 55%, white);
+  transition: background .2s ease, color .2s ease;
+}
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon .ico.m { margin: 0; }
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon.k-icon-img img {
+  width: 58%; height: 58%; border-radius: 4px;
+}
+.key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-label {
+  min-width: 0;
+  max-width: 100%;
+  font-size: clamp(11px, calc(var(--kh, 100cqh) * .3), 14px);
+  font-weight: 600;
+  color: var(--text);
+  text-align: start;
+}
+.deck-roomy .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+.deck-roomy .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon {
+  width: clamp(30px, calc(var(--kh) * .34), 48px); font-size: clamp(15px, calc(var(--kh) * .16), 22px);
+}
+.deck-roomy .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-label { font-size: clamp(12px, calc(var(--kh) * .13), 16px); }
+/* a narrow tile has no room for a name beside its badge: badge only, centred */
+.deck-narrow .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) { justify-content: center; padding: 0; }
+.deck-narrow .key:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-label { display: none; }
+
+/* on / off tiles: an "on" tile fills with its own colour, and the status dot glows green */
+.key.toggle::before { top: 12px; right: 12px; width: 8px; height: 8px; background: rgba(255, 255, 255, .14); }
+.key.toggle.on {
+  filter: none;
+  background: color-mix(in srgb, var(--k) 26%, var(--card));
+  border-color: color-mix(in srgb, var(--k) 55%, transparent);
+}
+.key.toggle.on:not(.k-cover):not(.k-isz-m):not(.k-isz-l):not(.k-isz-max) .k-icon { background: var(--k); color: #fff; }
+.key.toggle.on::before { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .18), 0 0 10px #4ade80; }
+
+/* tap feedback ring follows the new radius */
+.key.ok::after { box-shadow: inset 0 0 0 2px var(--ok); }
+
+/* ---------- page bar ---------- */
+#dots.pagebar { background: rgba(19, 21, 24, .86); border-color: var(--line); }

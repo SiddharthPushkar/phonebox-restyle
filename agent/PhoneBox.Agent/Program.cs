@@ -1216,6 +1216,14 @@ app.MapGet("/api/apps/icon", async (string id, AppCatalog apps, HttpResponse res
     res.Headers.CacheControl = "private, max-age=86400"; // icons do not change; the phone may keep them
     return Results.File(png, "image/png");
 });
+// Settings page only (not on the LAN allow-list): the Start menu's apps for the shortcut "Add an app" picker, and the
+// helper script a tap-again-to-minimize key runs.
+app.MapGet("/api/installed-apps", async (CancellationToken ct) => Results.Json(new
+{
+    supported = OperatingSystem.IsWindows(),
+    apps = (await InstalledApps.ListAsync(ct)).Select(a => new { name = a.Name, id = a.Id }),
+    script = InstalledApps.EnsureToggleScript(configDir),
+}));
 app.MapPost("/api/apps/open", (string id, AppCatalog apps) =>
     apps.Open(id) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
 

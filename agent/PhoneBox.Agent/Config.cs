@@ -295,6 +295,12 @@ public sealed class DisplayConfig
     public string PageBar { get; set; } = "dots";
     /// <summary>Where the page bar goes: bottom (the top with <see cref="ControlsTop"/>), left or right.</summary>
     public string PageBarSide { get; set; } = "bottom";
+    /// <summary>Which way a swipe turns the pages: horizontal (left / right, the default) or vertical (up / down).</summary>
+    public string Swipe { get; set; } = "horizontal";
+    /// <summary>The page (id) a swipe down opens while the pages turn left / right; empty = nothing. The opposite swipe goes back.</summary>
+    public string SwipeDown { get; set; } = "";
+    /// <summary>The page (id) a swipe up opens while the pages turn left / right; empty = nothing. The opposite swipe goes back.</summary>
+    public string SwipeUp { get; set; } = "";
     /// <summary>OLED burn-in protection: dim the panel after this many minutes without a touch; 0 = never.</summary>
     public int IdleDimMin { get; set; }
     /// <summary>Screen pinning: Home and Recents stay on the panel.</summary>
@@ -915,6 +921,9 @@ public sealed partial class ConfigStore(string path)
         c.Display.WeekStart = c.Display.WeekStart is "auto" or "sunday" ? c.Display.WeekStart : "monday";
         c.Display.PageBar = c.Display.PageBar is "dots" or "auto" or "bar" or "hidden" ? c.Display.PageBar : "dots";
         c.Display.PageBarSide = c.Display.PageBarSide is "bottom" or "left" or "right" ? c.Display.PageBarSide : "bottom";
+        c.Display.Swipe = c.Display.Swipe is "vertical" ? "vertical" : "horizontal";
+        c.Display.SwipeDown = c.Display.SwipeDown?.Trim() ?? "";
+        c.Display.SwipeUp = c.Display.SwipeUp?.Trim() ?? "";
         c.Display.IdleReturnSec = Math.Clamp(c.Display.IdleReturnSec, 0, 3600);
         c.Display.IdleDimMin = Math.Clamp(c.Display.IdleDimMin, 0, 1440);
         c.Display.Wallpaper ??= new();

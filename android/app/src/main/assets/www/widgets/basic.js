@@ -959,6 +959,15 @@ W.shortcuts = {
     const grid = h('div', 'deck-grid', ...list.map(keyButton));
     grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
     grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / cols)}, 1fr)`;
+    // the key size, for restyle.css: --rows sizes the icon badge, and a roomy key gets the badge-over-label layout
+    grid.style.setProperty('--rows', Math.ceil(list.length / cols));
+    const fit = () => {
+      const r = grid.firstElementChild?.getBoundingClientRect();
+      if (!r) return;
+      grid.classList.toggle('deck-roomy', r.height >= 84 && r.width >= 104);
+      grid.classList.toggle('deck-narrow', r.width < 76);
+    };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(grid);
     box.append(grid);
     return { update: () => applyToggles(box) };
   },
